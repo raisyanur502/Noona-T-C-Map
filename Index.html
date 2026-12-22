@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOONA People — Talent &amp; Competency Management System</title>
+  <!-- Google Fonts: Playfair Display, Roboto Slab, Allura, DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Roboto+Slab:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              DEFAULT: '#702632',
+              deep: '#4D1721',
+              soft: '#B76E79',
+              light: '#F4E8EA'
+            },
+            ivory: '#FAF7F0',
+            beige: '#E8DCCB',
+            sage: {
+              DEFAULT: '#A8B5A0',
+              dark: '#5C6F52',
+              light: '#EEF2EC'
+            },
+            charcoal: '#302B28',
+            taupe: '#857970',
+            amberSoft: '#E2B87A'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            slab: ['"Roboto Slab"', 'serif'],
+            script: ['"Allura"', 'cursive'],
+            sans: ['"DM Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base typography & smooth transitions */
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #FAF7F0;
+      color: #302B28;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-slab { font-family: 'Roboto Slab', serif; }
+    .font-script { font-family: 'Allura', cursive; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF7F0; }
+    ::-webkit-scrollbar-thumb { background: #D4C5B3; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #702632; }
+
+    /* Smooth fade-in for page transitions */
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sidebar collapsed state on desktop */
+    .sidebar-collapsed { width: 5rem !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .nav-section-title,
+    .sidebar-collapsed .brand-text,
+    .sidebar-collapsed .user-meta { display: none !important; }
+    .sidebar-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+
+    /* Print styling for reports */
+    @media print {
+      #sidebar, #topbar, #footer, .no-print { display: none !important; }
+      #main-shell { margin-left: 0 !important; }
+      body { background: #FFFFFF !important; }
+      .card-shadow { box-shadow: none !important; border: 1px solid #E8DCCB !important; }
+    }
+
+    /* Editorial subtle card elevation */
+    .card-noona {
+      background: #FFFFFF;
+      border: 1px solid #EAE2D6;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(48, 43, 40, 0.03);
+    }
+    .heatmap-cell { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .heatmap-cell:hover { transform: scale(1.06); z-index: 10; box-shadow: 0 4px 12px rgba(48,43,40,0.12); }
+
+    /* Colored editorial page header banner */
+    .page-hero-header {
+      background: linear-gradient(135deg, #4D1721 0%, #702632 62%, #8F3B4A 100%);
+      color: #FAF7F0;
+      border-radius: 16px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(77, 23, 33, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero-header::after {
+      content: '';
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 9999px;
+      background: rgba(232, 220, 203, 0.12);
+      pointer-events: none;
+    }
+    .page-hero-header h2 {
+      color: #FFFFFF !important;
+    }
+    .page-hero-header p {
+      color: #E8DCCB !important;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Global Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center bg-charcoal/50 backdrop-blur-[2px] p-4">
+    <div id="modal-panel" class="bg-white rounded-xl border border-beige shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in"></div>
+  </div>
+
+  <!-- Confirmation Dialog Container -->
+  <div id="confirm-root" class="fixed inset-0 z-[95] hidden items-center justify-center bg-charcoal/50 p-4">
+    <div id="confirm-panel" class="bg-white rounded-xl border border-beige shadow-2xl w-full max-w-md p-6 fade-in"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PRIVATE SIGN-IN SCREEN (SINGLE INTEGRATED SLIDE)                   -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen bg-ivory flex items-center justify-center p-4 sm:p-6 lg:p-10">
+    <div class="w-full max-w-5xl bg-white rounded-2xl border border-beige shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+      <!-- Left Side: Compact Welcome Editorial -->
+      <div class="md:col-span-6 relative bg-maroon-deep text-ivory p-6 sm:p-10 flex flex-col justify-between overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80"
+          onerror="this.style.display='none'"
+          alt="Noona boutique coffee shop aesthetic"
+          class="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity pointer-events-none"
+        />
+        <div class="absolute inset-0 bg-gradient-to-br from-maroon-deep/95 via-maroon/90 to-maroon-deep/95 pointer-events-none"></div>
+
+        <!-- Brand Wordmark -->
+        <div class="relative z-10 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg border border-ivory/30 bg-ivory/10 flex items-center justify-center">
+            <span class="font-display text-xl font-bold text-ivory">N</span>
+          </div>
+          <div>
+            <p class="font-display text-xl tracking-wide leading-none text-ivory">NOONA People</p>
+            <p class="text-[11px] tracking-[0.18em] uppercase text-beige/80 mt-1">by Nina's Kitchen</p>
+          </div>
+        </div>
+
+        <!-- Welcome Headline -->
+        <div class="relative z-10 my-8 md:my-0">
+          <span class="inline-block text-[11px] uppercase tracking-[0.2em] text-beige/80 border-b border-beige/30 pb-1 mb-4">
+            Rawamangun, Jakarta
+          </span>
+          <h1 class="font-display text-3xl sm:text-4xl font-semibold leading-tight text-ivory mb-4">
+            Welcome to Noona HRIS
+          </h1>
+          <p class="text-beige text-sm sm:text-base font-medium tracking-wide mb-3">
+            Talent &amp; Competency Management System
+          </p>
+          <p class="text-beige/85 text-sm leading-relaxed font-light mb-6">
+            A thoughtful space to understand, develop, and empower the people behind every cup.
+          </p>
+          <p class="font-script text-2xl text-beige">
+            Growing people, cultivating potential.
+          </p>
+        </div>
+
+        <div class="relative z-10 text-[11px] text-beige/70 pt-4 border-t border-ivory/15">
+          &copy; 2026 Noona by Nina's Kitchen. All rights reserved.
+        </div>
+      </div>
+
+      <!-- Right Side: Clean Sign-In Form -->
+      <div class="md:col-span-6 p-6 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="w-full max-w-sm mx-auto">
+          <h2 class="font-display text-3xl font-semibold text-charcoal mb-2">Sign In</h2>
+          <p class="text-taupe text-sm mb-8">Enter your credentials to access Noona management.</p>
+
+          <!-- Error message container -->
+          <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span id="login-error-text"></span>
+          </div>
+
+          <form id="login-form" class="space-y-5" autocomplete="on" novalidate>
+            <div>
+              <label for="login-email" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Email Address</label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="email"
+                  id="login-email"
+                  name="email"
+                  autocomplete="username"
+                  required
+                  placeholder="Enter your work email"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl bg-ivory/60 border border-beige text-sm text-charcoal placeholder:text-taupe/70 focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/15 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Password</label>
+              <div class="relative">
+                <i data-lucide="lock" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  class="w-full pl-10 pr-11 py-3 rounded-xl bg-ivory/60 border border-beige text-sm text-charcoal placeholder:text-taupe/70 focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/15 transition"
+                />
+                <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-taupe hover:text-maroon transition" title="Show/hide password">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <label class="flex items-center gap-2 cursor-pointer text-charcoal">
+                <input type="checkbox" id="remember-me" checked class="rounded border-beige text-maroon focus:ring-maroon" />
+                <span>Remember me</span>
+              </label>
+              <button type="button" id="forgot-password-btn" class="text-maroon hover:text-maroon-deep font-medium hover:underline">
+                Forgot password?
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 rounded-xl bg-maroon hover:bg-maroon-deep text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>Sign In</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <p class="text-[11px] text-taupe text-center mt-8">
+            This platform is exclusively available to authorized Noona management personnel.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN AUTHENTICATED APPLICATION LAYOUT                              -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-charcoal/50 z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-maroon text-ivory flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-ivory/15 shrink-0">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-lg bg-ivory/15 border border-ivory/25 flex items-center justify-center shrink-0">
+            <span class="font-display text-lg font-bold text-ivory">N</span>
+          </div>
+          <div class="brand-text truncate">
+            <p class="font-display text-lg font-semibold leading-none tracking-wide">NOONA</p>
+            <p class="text-[10px] uppercase tracking-[0.16em] text-beige/80 mt-0.5">People Management</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebarCollapse()" class="hidden lg:flex p-1.5 rounded-lg text-beige/80 hover:bg-ivory/10 hover:text-white transition" title="Collapse sidebar">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-beige/80 hover:bg-ivory/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-sm"></nav>
+
+      <!-- Bottom User Profile -->
+      <div class="p-3 border-t border-ivory/15 shrink-0">
+        <div class="flex items-center gap-3 p-2 rounded-xl bg-maroon-deep/50">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-beige text-maroon-deep font-semibold text-xs flex items-center justify-center shrink-0">NK</div>
+          <div class="user-meta min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-xs font-semibold text-ivory truncate">Nina Kusuma</p>
+            <p id="sidebar-user-role" class="text-[10px] text-beige/80 truncate">Owner</p>
+          </div>
+          <button onclick="handleLogout()" class="p-1.5 rounded-lg text-beige/80 hover:bg-ivory/15 hover:text-white transition" title="Sign Out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div id="main-shell" class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header id="topbar" class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-beige px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg border border-beige text-charcoal hover:bg-ivory">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <div id="topbar-breadcrumb" class="text-[11px] text-taupe truncate">Overview &rsaquo; Dashboard</div>
+            <h1 id="topbar-title" class="font-display text-lg sm:text-xl font-semibold text-charcoal leading-tight truncate">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Language Toggle (ID / EN) -->
+          <div class="flex items-center bg-ivory border border-beige rounded-xl p-0.5 text-[11px] font-semibold">
+            <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg transition bg-maroon text-white">EN</button>
+            <button id="lang-btn-id" onclick="setLanguage('id')" class="px-2.5 py-1 rounded-lg transition text-taupe hover:text-charcoal">ID</button>
+          </div>
+
+          <!-- Global Employee Search -->
+          <div class="relative hidden md:block w-56 lg:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="global-search"
+              placeholder="Search employees, roles..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-ivory border border-beige text-xs text-charcoal placeholder:text-taupe focus:outline-none focus:border-maroon"
+            />
+            <div id="global-search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-white border border-beige rounded-xl shadow-xl z-50 max-h-64 overflow-y-auto"></div>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded-xl border border-beige bg-ivory hover:bg-beige/40 text-charcoal transition" title="Notifications">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-maroon text-white text-[10px] font-bold flex items-center justify-center">3</span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-white border border-beige rounded-xl shadow-xl z-50 overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-beige bg-ivory flex items-center justify-between">
+                <span class="text-xs font-semibold text-charcoal">Notifications</span>
+                <button onclick="markAllNotifsRead()" class="text-[11px] text-maroon hover:underline">Mark read</button>
+              </div>
+              <div id="notif-list" class="divide-y divide-beige/60 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Profile Dropdown -->
+          <div class="relative">
+            <button onclick="toggleProfileMenu()" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl border border-beige bg-ivory hover:bg-beige/40 transition">
+              <div id="topbar-avatar" class="w-7 h-7 rounded-full bg-maroon text-white text-[11px] font-semibold flex items-center justify-center">NK</div>
+              <span id="topbar-user-name" class="hidden sm:inline text-xs font-medium text-charcoal">Nina K.</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-taupe"></i>
+            </button>
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white border border-beige rounded-xl shadow-xl z-50 overflow-hidden text-xs">
+              <div class="px-4 py-3 border-b border-beige bg-ivory">
+                <p id="dropdown-user-name" class="font-semibold text-charcoal">Nina Kusuma</p>
+                <p id="dropdown-user-role" class="text-taupe text-[11px]">Owner</p>
+              </div>
+              <button onclick="navigate('settings'); toggleProfileMenu(false);" class="w-full text-left px-4 py-2.5 hover:bg-ivory flex items-center gap-2 text-charcoal">
+                <i data-lucide="settings" class="w-3.5 h-3.5 text-taupe"></i> Settings
+              </button>
+              <button onclick="handleLogout()" class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2 text-maroon border-t border-beige/60">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Sample Data Banner -->
+      <div class="bg-beige/40 border-b border-beige px-4 sm:px-6 py-1.5 flex items-center justify-between text-[11px] text-taupe no-print">
+        <span><strong class="text-charcoal">Sample Data Mode:</strong> All 8 employee profiles, competency scores, and assessments shown are fictional demonstration data.</span>
+        <span class="hidden sm:inline">Period: <strong class="text-charcoal" id="banner-period">Q4 2026</strong></span>
+      </div>
+
+      <!-- Dynamic Page Content -->
+      <main id="page-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto fade-in"></main>
+
+      <!-- Footer -->
+      <footer id="footer" class="border-t border-beige bg-white/70 px-4 sm:px-6 py-4 text-xs text-taupe flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div>&copy; 2026 Noona by Nina's Kitchen.</div>
+        <div class="flex items-center gap-4">
+          <span>People Management System</span>
+          <span>&bull;</span>
+          <button onclick="showPrivacyModal()" class="hover:text-maroon">Privacy &amp; Security</button>
+          <span>&bull;</span>
+          <span>Version 1.0</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. APPLICATION STATE, DATA MODEL & LOGIC                              -->
+  <!-- ===================================================================== -->
+  <script>
+    /* -------------------------------------------------------------------
+     * Authorized Demo Accounts
+     * ------------------------------------------------------------------- */
+    const AUTH_ACCOUNTS = [
+      { email: 'owner@noonakitchen.id', password: 'Noona2026!', name: 'Nina Kusuma', role: 'Owner', initials: 'NK' },
+      { email: 'hr@noonakitchen.id', password: 'NoonaHR2026!', name: 'Dina Maharani', role: 'HR Administrator', initials: 'DM' }
+    ];
+
+    /* -------------------------------------------------------------------
+     * Core & Role-Specific Competencies
+     * ------------------------------------------------------------------- */
+    const CORE_COMPETENCIES = [
+      { id: 'communication', name: 'Communication', target: 4 },
+      { id: 'teamwork', name: 'Teamwork', target: 4 },
+      { id: 'discipline', name: 'Discipline & Responsibility', target: 4 },
+      { id: 'customer_orientation', name: 'Customer Orientation', target: 4 },
+      { id: 'adaptability', name: 'Adaptability', target: 4 },
+      { id: 'initiative', name: 'Initiative & Problem Solving', target: 3.5 }
+    ];
+
+    const DEFAULT_ROLE_COMPETENCIES = {
+      'Store Supervisor': ['Team coordination', 'Operational planning', 'Problem solving', 'Coaching', 'Leadership and decision-making'],
+      'Barista': ['Coffee and beverage preparation', 'Product knowledge', 'Equipment operation', 'Beverage consistency', 'Cleanliness and hygiene'],
+      'Cashier': ['POS system operation', 'Transaction accuracy', 'Customer communication', 'Order management', 'Payment handling'],
+      'Kitchen Crew': ['Food preparation', 'Food safety and hygiene', 'Recipe consistency', 'Time management', 'Workstation organization'],
+      'Service Crew': ['Customer service', 'Order accuracy', 'Service responsiveness', 'Table and dining area cleanliness', 'Complaint handling'],
+      'Operational Support': ['Inventory tracking', 'Stock replenishment', 'Maintenance checks', 'Supplier coordination', 'Safety compliance']
+    };
+
+    const SCALE_DESCRIPTIONS = {
+      1: { label: 'Beginner', desc: 'Requires regular guidance and supervision.' },
+      2: { label: 'Developing', desc: 'Understands basic tasks but still requires support.' },
+      3: { label: 'Competent', desc: 'Performs assigned responsibilities independently and consistently.' },
+      4: { label: 'Proficient', desc: 'Demonstrates strong capability and handles more complex situations.' },
+      5: { label: 'Expert', desc: 'Demonstrates advanced capability and can guide others.' }
+    };
+
+    /* -------------------------------------------------------------------
+     * Initial Fictional Sample Data (8 Noona Employees)
+     * ------------------------------------------------------------------- */
+    function getInitialState() {
+      return {
+        currentUser: null,
+        lang: 'en',
+        currentPage: 'dashboard',
+        selectedEmployeeId: null,
+        assessmentPeriod: 'Q4 2026',
+        settings: {
+          businessName: "Noona by Nina's Kitchen",
+          location: 'Rawamangun, Jakarta, Indonesia',
+          contact: 'hello@noonakitchen.id • +62 21 555 0198',
+          description: 'Independent boutique coffee shop focused on warm hospitality and artisan beverages.',
+          gapThresholds: { dev: 1, high: 2, critical: 3 },
+          talentThresholds: { lowMax: 2.49, modMax: 3.74 },
+          notifPending: true,
+          notifPlans: true,
+          notifOverdue: true
+        },
+        roles: Object.keys(DEFAULT_ROLE_COMPETENCIES),
+        roleCompetencies: JSON.parse(JSON.stringify(DEFAULT_ROLE_COMPETENCIES)),
+        competencies: JSON.parse(JSON.stringify(CORE_COMPETENCIES)),
+        employees: [
+          {
+            id: 'EMP-001',
+            name: 'Raka Pratama',
+            initials: 'RP',
+            position: 'Store Supervisor',
+            area: 'Operations',
+            type: 'Full-Time',
+            status: 'Active',
+            joinDate: '2023-03-14',
+            email: 'raka.p@noonakitchen.id',
+            phone: '+62 812 1111 2201',
+            notes: 'Leads morning shifts and coordinates opening routines across front and back of house.',
+            scores: { communication: 4, teamwork: 5, discipline: 5, customer_orientation: 4, adaptability: 4, initiative: 4 },
+            roleScores: { 'Team coordination': 4, 'Operational planning': 4, 'Problem solving': 4, 'Coaching': 4, 'Leadership and decision-making': 4 },
+            performance: 4.4,
+            potential: 4.5,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-11-18',
+            evidence: 'Successfully reduced opening prep time by 20% and mentored two new baristas.'
+          },
+          {
+            id: 'EMP-002',
+            name: 'Salsa Wijaya',
+            initials: 'SW',
+            position: 'Barista',
+            area: 'Bar',
+            type: 'Full-Time',
+            status: 'Active',
+            joinDate: '2024-01-10',
+            email: 'salsa.w@noonakitchen.id',
+            phone: '+62 812 1111 2202',
+            notes: 'Strong latte art consistency and warm guest rapport during peak hours.',
+            scores: { communication: 4, teamwork: 4, discipline: 4, customer_orientation: 5, adaptability: 4, initiative: 4 },
+            roleScores: { 'Coffee and beverage preparation': 5, 'Product knowledge': 4, 'Equipment operation': 4, 'Beverage consistency': 5, 'Cleanliness and hygiene': 4 },
+            performance: 4.3,
+            potential: 4.1,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-11-20',
+            evidence: 'Maintained zero drink returns over the past 30 days and led tasting notes briefing.'
+          },
+          {
+            id: 'EMP-003',
+            name: 'Dimas Saputra',
+            initials: 'DS',
+            position: 'Barista',
+            area: 'Bar',
+            type: 'Full-Time',
+            status: 'Active',
+            joinDate: '2025-02-01',
+            email: 'dimas.s@noonakitchen.id',
+            phone: '+62 812 1111 2203',
+            notes: 'Eager learner with good energy; still building calibration speed on espresso.',
+            scores: { communication: 3, teamwork: 4, discipline: 3, customer_orientation: 3, adaptability: 4, initiative: 3 },
+            roleScores: { 'Coffee and beverage preparation': 3, 'Product knowledge': 2, 'Equipment operation': 3, 'Beverage consistency': 2, 'Cleanliness and hygiene': 4 },
+            performance: 2.9,
+            potential: 3.9,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-11-22',
+            evidence: 'Quickly adapts when shifted to pour-over station; needs structured menu knowledge review.'
+          },
+          {
+            id: 'EMP-004',
+            name: 'Alya Putri',
+            initials: 'AP',
+            position: 'Cashier',
+            area: 'Front of House',
+            type: 'Full-Time',
+            status: 'Active',
+            joinDate: '2023-08-22',
+            email: 'alya.p@noonakitchen.id',
+            phone: '+62 812 1111 2204',
+            notes: 'Very accurate in daily cash reconciliation and POS management.',
+            scores: { communication: 4, teamwork: 4, discipline: 5, customer_orientation: 4, adaptability: 3, initiative: 3 },
+            roleScores: { 'POS system operation': 5, 'Transaction accuracy': 5, 'Customer communication': 4, 'Order management': 4, 'Payment handling': 5 },
+            performance: 4.1,
+            potential: 2.8,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-11-25',
+            evidence: 'Zero register discrepancies across Q4 2026.'
+          },
+          {
+            id: 'EMP-005',
+            name: 'Bima Nugroho',
+            initials: 'BN',
+            position: 'Kitchen Crew',
+            area: 'Kitchen',
+            type: 'Full-Time',
+            status: 'Active',
+            joinDate: '2024-05-05',
+            email: 'bima.n@noonakitchen.id',
+            phone: '+62 812 1111 2205',
+            notes: 'Reliable with pastry prep and food hygiene standards.',
+            scores: { communication: 3, teamwork: 3, discipline: 4, customer_orientation: 3, adaptability: 3, initiative: 3 },
+            roleScores: { 'Food preparation': 4, 'Food safety and hygiene': 4, 'Recipe consistency': 4, 'Time management': 3, 'Workstation organization': 4 },
+            performance: 3.4,
+            potential: 2.6,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-11-28',
+            evidence: 'Consistently maintains clean prep station and meets bakery deadlines.'
+          },
+          {
+            id: 'EMP-006',
+            name: 'Nadia Larasati',
+            initials: 'NL',
+            position: 'Service Crew',
+            area: 'Front of House',
+            type: 'Part-Time',
+            status: 'Active',
+            joinDate: '2025-07-15',
+            email: 'nadia.l@noonakitchen.id',
+            phone: '+62 812 1111 2206',
+            notes: 'Friendly presence on weekends; needs confidence in complaint handling.',
+            scores: { communication: 2, teamwork: 3, discipline: 3, customer_orientation: 2, adaptability: 3, initiative: 2 },
+            roleScores: { 'Customer service': 2, 'Order accuracy': 3, 'Service responsiveness': 2, 'Table and dining area cleanliness': 4, 'Complaint handling': 2 },
+            performance: 2.3,
+            potential: 2.8,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-12-01',
+            evidence: 'Guests appreciate her politeness, though order delays occurred during Saturday rush.'
+          },
+          {
+            id: 'EMP-007',
+            name: 'Fajar Ramadhan',
+            initials: 'FR',
+            position: 'Kitchen Crew',
+            area: 'Kitchen',
+            type: 'Full-Time',
+            status: 'Active',
+            joinDate: '2024-09-02',
+            email: 'fajar.r@noonakitchen.id',
+            phone: '+62 812 1111 2207',
+            notes: 'Shows strong creativity with seasonal menu plating and prep speed.',
+            scores: { communication: 3, teamwork: 4, discipline: 4, customer_orientation: 3, adaptability: 4, initiative: 4 },
+            roleScores: { 'Food preparation': 4, 'Food safety and hygiene': 4, 'Recipe consistency': 3, 'Time management': 4, 'Workstation organization': 3 },
+            performance: 3.6,
+            potential: 4.0,
+            assessmentStatus: 'Completed',
+            lastAssessed: '2026-12-04',
+            evidence: 'Proposed a simplified toast prep flow that saved 5 minutes per rush hour.'
+          },
+          {
+            id: 'EMP-008',
+            name: 'Tiara Kusuma',
+            initials: 'TK',
+            position: 'Operational Support',
+            area: 'Operations',
+            type: 'Part-Time',
+            status: 'Active',
+            joinDate: '2026-10-01',
+            email: 'tiara.k@noonakitchen.id',
+            phone: '+62 812 1111 2208',
+            notes: 'New team member currently completing onboarding and inventory shadowing.',
+            scores: {},
+            roleScores: {},
+            performance: null,
+            potential: null,
+            assessmentStatus: 'Pending',
+            lastAssessed: null,
+            evidence: 'Initial 90-day competency assessment scheduled for late December 2026.'
+          }
+        ],
+        developmentPlans: [
+          {
+            id: 'DEV-101',
+            employeeId: 'EMP-006',
+            objective: 'Strengthen Customer Service & Complaint Handling',
+            competency: 'Customer Orientation',
+            method: 'Customer service simulations',
+            startDate: '2026-12-05',
+            targetDate: '2027-01-15',
+            responsible: 'Raka Pratama',
+            progress: 40,
+            status: 'In Progress',
+            notes: 'Weekly 15-minute role-play sessions before weekend shifts.'
+          },
+          {
+            id: 'DEV-102',
+            employeeId: 'EMP-003',
+            objective: 'Build Espresso Calibration & Product Knowledge',
+            competency: 'Product Knowledge',
+            method: 'Mentoring',
+            startDate: '2026-11-25',
+            targetDate: '2026-12-20',
+            responsible: 'Salsa Wijaya',
+            progress: 75,
+            status: 'Overdue',
+            notes: 'Final tasting quiz rescheduled to next week.'
+          },
+          {
+            id: 'DEV-103',
+            employeeId: 'EMP-007',
+            objective: 'Cross-Train in Kitchen Leadership & Prep Planning',
+            competency: 'Initiative & Problem Solving',
+            method: 'Cross-training',
+            startDate: '2026-11-01',
+            targetDate: '2026-12-10',
+            responsible: 'Nina Kusuma',
+            progress: 100,
+            status: 'Completed',
+            notes: 'Successfully led two morning prep sessions independently.'
+          },
+          {
+            id: 'DEV-104',
+            employeeId: 'EMP-001',
+            objective: 'Advance Coaching & Store Ops Analytics',
+            competency: 'Coaching',
+            method: 'Practical workshops',
+            startDate: '2026-12-10',
+            targetDate: '2027-02-01',
+            responsible: 'Nina Kusuma',
+            progress: 15,
+            status: 'Planned',
+            notes: 'Enrolled in boutique café leadership workshop.'
+          }
+        ],
+        activities: [
+          { text: 'Competency assessment completed for Fajar Ramadhan', user: 'Nina Kusuma', time: '2 days ago', type: 'assessment' },
+          { text: 'Development plan updated for Dimas Saputra (75%)', user: 'Salsa Wijaya', time: '4 days ago', type: 'plan' },
+          { text: 'New employee Tiara Kusuma added to directory', user: 'Dina Maharani', time: '1 week ago', type: 'employee' },
+          { text: 'Q4 2026 Team Competency Summary generated', user: 'Nina Kusuma', time: '2 weeks ago', type: 'report' }
+        ],
+        notifications: [
+          { id: 1, text: 'Tiara Kusuma has a pending Q4 2026 assessment.', time: 'Today', read: false },
+          { id: 2, text: 'Development plan for Dimas Saputra is overdue.', time: 'Yesterday', read: false },
+          { id: 3, text: 'Executive summary report ready for review.', time: '3 days ago', read: false }
+        ]
+      };
+    }
+
+    let state = getInitialState();
+    let chartInstances = {};
+
+    /* -------------------------------------------------------------------
+     * Bilingual Translation Dictionary (English & Bahasa Indonesia)
+     * ------------------------------------------------------------------- */
+    const I18N = {
+      en: {
+        dashboard: 'Dashboard',
+        employees: 'Employee Directory',
+        'employee-profile': 'Employee Profile',
+        attendance: 'Attendance & Discipline',
+        recruitment: 'Recruitment Kit',
+        assessments: 'Competency Assessment',
+        'competency-map': 'Competency Mapping',
+        'talent-map': 'Talent Mapping',
+        'problem-solver': 'HR Problem Solver',
+        'workforce-roadmap': 'Workforce & Roadmap',
+        development: 'Development Plan',
+        'ld-planner': 'L&D Planner',
+        reports: 'Reports & Analytics',
+        settings: 'Settings',
+        navOverview: 'Overview',
+        navPeople: 'People Management',
+        navTalent: 'Talent Intelligence',
+        navGrowth: 'Growth & Development',
+        navInsights: 'Insights',
+        navSystem: 'System',
+        searchPlaceholder: 'Search employees, roles...',
+        signOut: 'Sign Out'
+      },
+      id: {
+        dashboard: 'Dasbor Utama',
+        employees: 'Direktori Karyawan',
+        'employee-profile': 'Profil Karyawan',
+        attendance: 'Absensi & Disiplin',
+        recruitment: 'Kit Rekrutmen',
+        assessments: 'Penilaian Kompetensi',
+        'competency-map': 'Pemetaan Kompetensi',
+        'talent-map': 'Pemetaan Talenta',
+        'problem-solver': 'Solusi Masalah HR',
+        'workforce-roadmap': 'Tenaga Kerja & Roadmap',
+        development: 'Rencana Pengembangan',
+        'ld-planner': 'Perencana L&D',
+        reports: 'Laporan & Analitik',
+        settings: 'Pengaturan',
+        navOverview: 'Ringkasan',
+        navPeople: 'Manajemen Karyawan',
+        navTalent: 'Intelijen Talenta',
+        navGrowth: 'Pertumbuhan & L&D',
+        navInsights: 'Wawasan',
+        navSystem: 'Sistem',
+        searchPlaceholder: 'Cari karyawan, posisi...',
+        signOut: 'Keluar'
+      }
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      const btnEn = document.getElementById('lang-btn-en');
+      const btnId = document.getElementById('lang-btn-id');
+      if (btnEn && btnId) {
+        btnEn.className = lang === 'en' ? 'px-2.5 py-1 rounded-lg transition bg-maroon text-white' : 'px-2.5 py-1 rounded-lg transition text-taupe hover:text-charcoal';
+        btnId.className = lang === 'id' ? 'px-2.5 py-1 rounded-lg transition bg-maroon text-white' : 'px-2.5 py-1 rounded-lg transition text-taupe hover:text-charcoal';
+      }
+      const searchEl = document.getElementById('global-search');
+      if (searchEl) searchEl.placeholder = t('searchPlaceholder');
+      renderSidebar();
+      if (state.currentUser) navigate(state.currentPage);
+      showToast(lang === 'id' ? 'Bahasa diubah ke Bahasa Indonesia.' : 'Language switched to English.', 'info');
+    }
+
+    /* -------------------------------------------------------------------
+     * Utility Functions
+     * ------------------------------------------------------------------- */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-white border-sage-dark/40 text-charcoal',
+        error: 'bg-red-50 border-red-200 text-red-900',
+        info: 'bg-white border-maroon/30 text-charcoal'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      const iconColor = type === 'success' ? 'text-sage-dark' : type === 'error' ? 'text-red-600' : 'text-maroon';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-lg flex items-start gap-2.5 text-xs fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 mt-0.5 ${iconColor}"></i><div class="flex-1 font-medium">${escapeHtml(message)}</div>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3500);
+    }
+
+    function openModal(html, maxWidth = 'max-w-2xl') {
+      const root = document.getElementById('modal-root');
+      const panel = document.getElementById('modal-panel');
+      panel.className = `bg-white rounded-xl border border-beige shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden fade-in`;
+      panel.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function confirmDialog({ title, message, confirmText = 'Confirm', destructive = false, onConfirm }) {
+      const root = document.getElementById('confirm-root');
+      const panel = document.getElementById('confirm-panel');
+      panel.innerHTML = `
+        <h3 class="font-display text-xl font-semibold text-charcoal mb-2">${escapeHtml(title)}</h3>
+        <p class="text-sm text-taupe mb-6">${escapeHtml(message)}</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeConfirm()" class="px-4 py-2 rounded-xl border border-beige text-xs font-medium text-charcoal hover:bg-ivory">Cancel</button>
+          <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white ${destructive ? 'bg-red-700 hover:bg-red-800' : 'bg-maroon hover:bg-maroon-deep'}">${escapeHtml(confirmText)}</button>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      document.getElementById('confirm-action-btn').onclick = () => {
+        closeConfirm();
+        if (onConfirm) onConfirm();
+      };
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirm-root').classList.add('hidden');
+      document.getElementById('confirm-root').classList.remove('flex');
+    }
+
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) {} });
+      chartInstances = {};
+    }
+
+    function getEmployeeAvgScore(emp) {
+      const vals = state.competencies.map(c => emp.scores[c.id]).filter(v => typeof v === 'number' && !isNaN(v));
+      if (!vals.length) return null;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function getTalentBox(emp) {
+      if (emp.performance === null || emp.potential === null) return { label: 'Not Yet Classified', key: 'none', color: 'bg-gray-100 text-gray-600' };
+      const { lowMax, modMax } = state.settings.talentThresholds;
+      const perf = emp.performance <= lowMax ? 'L' : emp.performance <= modMax ? 'M' : 'H';
+      const pot = emp.potential <= lowMax ? 'L' : emp.potential <= modMax ? 'M' : 'H';
+      const map = {
+        'H-H': { label: 'Future Leaders', color: 'bg-sage-light text-sage-dark border-sage' },
+        'H-M': { label: 'Emerging Talent', color: 'bg-sage-light/70 text-sage-dark border-sage/60' },
+        'H-L': { label: 'Untapped Potential', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+        'M-H': { label: 'High Performers', color: 'bg-maroon-light/60 text-maroon border-maroon/30' },
+        'M-M': { label: 'Core Contributors', color: 'bg-ivory text-charcoal border-beige' },
+        'M-L': { label: 'Development Priority', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+        'L-H': { label: 'Reliable Specialists', color: 'bg-beige/50 text-charcoal border-beige' },
+        'L-M': { label: 'Consistent Contributors', color: 'bg-ivory text-taupe border-beige' },
+        'L-L': { label: 'Focused Support', color: 'bg-maroon-light text-maroon-deep border-maroon/40' }
+      };
+      return { key: `${pot}-${perf}`, ...map[`${pot}-${perf}`] };
+    }
+
+    function computeKPIs() {
+      const active = state.employees.filter(e => e.status === 'Active');
+      const assessed = active.filter(e => e.assessmentStatus === 'Completed' && getEmployeeAvgScore(e) !== null);
+      const avgScore = assessed.length
+        ? assessed.reduce((acc, e) => acc + getEmployeeAvgScore(e), 0) / assessed.length
+        : 0;
+      const highPot = active.filter(e => {
+        const box = getTalentBox(e);
+        return box.label === 'Future Leaders' || box.label === 'Emerging Talent' || box.label === 'High Performers';
+      }).length;
+      let gapsCount = 0;
+      assessed.forEach(e => {
+        state.competencies.forEach(c => {
+          const val = e.scores[c.id];
+          if (typeof val === 'number' && c.target - val > 0) gapsCount++;
+        });
+      });
+      const completionPct = active.length ? Math.round((assessed.length / active.length) * 100) : 0;
+      const activePlans = state.developmentPlans.filter(p => p.status === 'In Progress' || p.status === 'Planned' || p.status === 'Overdue').length;
+      return { total: active.length, avgScore, highPot, gapsCount, completionPct, activePlans };
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Good morning';
+      if (h < 18) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function addActivity(text, type = 'general') {
+      state.activities.unshift({
+        text,
+        user: state.currentUser ? state.currentUser.name : 'Administrator',
+        time: 'Just now',
+        type
+      });
+      if (state.activities.length > 10) state.activities.pop();
+    }
+
+    /* -------------------------------------------------------------------
+     * Authentication Flow
+     * ------------------------------------------------------------------- */
+    function fillDemo(email, password) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = password;
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const input = document.getElementById('login-password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('forgot-password-btn').addEventListener('click', () => {
+      openModal(`
+        <div class="p-6 border-b border-beige flex items-center justify-between">
+          <h3 class="font-display text-xl font-semibold text-charcoal">Password Recovery</h3>
+          <button onclick="closeModal()" class="text-taupe hover:text-maroon"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-sm text-taupe">Enter your authorized Noona work email. In this frontend prototype, a simulated recovery notice will be displayed.</p>
+          <input id="recover-email" type="email" placeholder="owner@noonakitchen.id" class="w-full px-4 py-2.5 rounded-xl border border-beige text-sm focus:outline-none focus:border-maroon" />
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-beige text-xs font-medium">Cancel</button>
+            <button onclick="submitRecovery()" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep">Send Reset Link</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    });
+
+    function submitRecovery() {
+      const email = document.getElementById('recover-email').value.trim();
+      if (!email) { showToast('Please enter your work email.', 'error'); return; }
+      closeModal();
+      showToast(`Simulated password reset instructions sent to ${email}.`, 'success');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      if (!email || !password) {
+        errText.textContent = 'Please enter both your work email and password.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const account = AUTH_ACCOUNTS.find(a => a.email === email && a.password === password);
+      if (!account) {
+        errText.textContent = 'Invalid credentials. Please use an authorized Owner or HR Administrator demo account.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      state.currentUser = account;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      updateUserChrome();
+      renderSidebar();
+      renderNotifications();
+      navigate('dashboard');
+      showToast(`Welcome back, ${account.name}.`, 'success');
+    });
+
+    function handleLogout() {
+      confirmDialog({
+        title: 'Sign Out',
+        message: 'Are you sure you want to sign out of NOONA People?',
+        confirmText: 'Sign Out',
+        onConfirm: () => {
+          state.currentUser = null;
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+          destroyCharts();
+        }
+      });
+    }
+
+    function updateUserChrome() {
+      if (!state.currentUser) return;
+      const u = state.currentUser;
+      document.getElementById('sidebar-avatar').textContent = u.initials;
+      document.getElementById('sidebar-user-name').textContent = u.name;
+      document.getElementById('sidebar-user-role').textContent = u.role;
+      document.getElementById('topbar-avatar').textContent = u.initials;
+      document.getElementById('topbar-user-name').textContent = u.name.split(' ')[0];
+      document.getElementById('dropdown-user-name').textContent = u.name;
+      document.getElementById('dropdown-user-role').textContent = u.role;
+    }
+
+    /* -------------------------------------------------------------------
+     * Sidebar & Topbar Controls
+     * ------------------------------------------------------------------- */
+    const NAV_SECTIONS = [
+      {
+        title: 'Overview',
+        items: [
+          { id: 'dashboard', icon: 'layout-dashboard' }
+        ]
+      },
+      {
+        title: 'People Management',
+        items: [
+          { id: 'employees', icon: 'users' },
+          { id: 'attendance', icon: 'calendar-check' },
+          { id: 'recruitment', icon: 'user-plus' },
+          { id: 'assessments', icon: 'clipboard-check' }
+        ]
+      },
+      {
+        title: 'Talent Intelligence',
+        items: [
+          { id: 'competency-map', icon: 'grid-3x3' },
+          { id: 'talent-map', icon: 'target' },
+          { id: 'problem-solver', icon: 'lightbulb' },
+          { id: 'workforce-roadmap', icon: 'map' }
+        ]
+      },
+      {
+        title: 'Growth & Development',
+        items: [
+          { id: 'development', icon: 'trending-up' },
+          { id: 'ld-planner', icon: 'book-open' }
+        ]
+      },
+      {
+        title: 'Insights',
+        items: [
+          { id: 'reports', icon: 'bar-chart-3' }
+        ]
+      },
+      {
+        title: 'System',
+        items: [
+          { id: 'settings', icon: 'settings' }
+        ]
+      }
+    ];
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      const sectionLabels = {
+        'Overview': t('navOverview'),
+        'People Management': t('navPeople'),
+        'Talent Intelligence': t('navTalent'),
+        'Growth & Development': t('navGrowth'),
+        'Insights': t('navInsights'),
+        'System': t('navSystem')
+      };
+      nav.innerHTML = NAV_SECTIONS.map(sec => `
+        <div>
+          <p class="nav-section-title px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-beige/60">${sectionLabels[sec.title] || sec.title}</p>
+          <div class="space-y-1">
+            ${sec.items.map(item => {
+              const active = state.currentPage === item.id || (state.currentPage === 'employee-profile' && item.id === 'employees');
+              return `
+                <button onclick="navigate('${item.id}')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${active ? 'bg-ivory text-maroon-deep font-semibold shadow-sm' : 'text-ivory/85 hover:bg-ivory/10 hover:text-white'}">
+                  <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+                  <span class="nav-label truncate">${t(item.id)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function toggleSidebarCollapse() {
+      document.getElementById('sidebar').classList.toggle('sidebar-collapsed');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('mobile-overlay');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function toggleNotifications() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+      document.getElementById('profile-dropdown').classList.add('hidden');
+    }
+
+    function toggleProfileMenu(force) {
+      const el = document.getElementById('profile-dropdown');
+      if (force === false) el.classList.add('hidden');
+      else el.classList.toggle('hidden');
+      document.getElementById('notif-dropdown').classList.add('hidden');
+    }
+
+    function renderNotifications() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+      document.getElementById('notif-list').innerHTML = state.notifications.map(n => `
+        <div class="px-4 py-3 ${n.read ? 'bg-white' : 'bg-maroon-light/25'}">
+          <p class="text-charcoal leading-snug">${escapeHtml(n.text)}</p>
+          <p class="text-[10px] text-taupe mt-1">${escapeHtml(n.time)}</p>
+        </div>
+      `).join('');
+    }
+
+    function markAllNotifsRead() {
+      state.notifications.forEach(n => n.read = true);
+      renderNotifications();
+    }
+
+    function handleGlobalSearch(q) {
+      const box = document.getElementById('global-search-results');
+      const term = q.trim().toLowerCase();
+      if (!term) { box.classList.add('hidden'); return; }
+      const matches = state.employees.filter(e =>
+        e.name.toLowerCase().includes(term) || e.position.toLowerCase().includes(term) || e.id.toLowerCase().includes(term)
+      );
+      if (!matches.length) {
+        box.innerHTML = `<div class="p-3 text-xs text-taupe">No employees found for "${escapeHtml(q)}".</div>`;
+      } else {
+        box.innerHTML = matches.map(e => `
+          <button onclick="openEmployeeProfile('${e.id}'); document.getElementById('global-search-results').classList.add('hidden'); document.getElementById('global-search').value='';" class="w-full text-left px-3 py-2.5 hover:bg-ivory flex items-center gap-2.5 border-b border-beige/50 last:border-0">
+            <div class="w-7 h-7 rounded-full bg-maroon text-white text-[10px] font-semibold flex items-center justify-center">${e.initials}</div>
+            <div>
+              <p class="text-xs font-semibold text-charcoal">${escapeHtml(e.name)}</p>
+              <p class="text-[10px] text-taupe">${escapeHtml(e.position)} &bull; ${e.id}</p>
+            </div>
+          </button>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    function showPrivacyModal() {
+      openModal(`
+        <div class="p-6 border-b border-beige flex items-center justify-between">
+          <h3 class="font-display text-xl font-semibold text-charcoal">Privacy &amp; Security Notice</h3>
+          <button onclick="closeModal()" class="text-taupe hover:text-maroon"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-6 text-sm text-taupe space-y-3">
+          <p><strong class="text-charcoal">Prototype Notice:</strong> This application runs entirely in your browser using fictional demonstration records for Noona by Nina's Kitchen.</p>
+          <p>For production deployment, connect this interface to a secured backend with encrypted authentication, role-based authorization checks, audit logging, and database persistence.</p>
+        </div>
+        <div class="px-6 py-4 bg-ivory border-t border-beige flex justify-end">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold">Understood</button>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    /* -------------------------------------------------------------------
+     * Page Router
+     * ------------------------------------------------------------------- */
+    function navigate(pageId) {
+      if (!state.currentUser) return;
+      state.currentPage = pageId;
+      destroyCharts();
+      toggleMobileSidebar(false);
+      renderSidebar();
+
+      const meta = {
+        dashboard: [t('navOverview'), t('dashboard')],
+        employees: [t('navPeople'), t('employees')],
+        'employee-profile': [t('navPeople'), t('employee-profile')],
+        attendance: [t('navPeople'), t('attendance')],
+        recruitment: [t('navPeople'), t('recruitment')],
+        assessments: [t('navPeople'), t('assessments')],
+        'competency-map': [t('navTalent'), t('competency-map')],
+        'talent-map': [t('navTalent'), t('talent-map')],
+        'problem-solver': [t('navTalent'), t('problem-solver')],
+        'workforce-roadmap': [t('navTalent'), t('workforce-roadmap')],
+        development: [t('navGrowth'), t('development')],
+        'ld-planner': [t('navGrowth'), t('ld-planner')],
+        reports: [t('navInsights'), t('reports')],
+        settings: [t('navSystem'), t('settings')]
+      }[pageId] || [t('navOverview'), t('dashboard')];
+
+      document.getElementById('topbar-breadcrumb').textContent = `${meta[0]} › ${meta[1]}`;
+      document.getElementById('topbar-title').textContent = meta[1];
+      document.getElementById('banner-period').textContent = state.assessmentPeriod;
+
+      const content = document.getElementById('page-content');
+      content.classList.remove('fade-in');
+      void content.offsetWidth;
+      content.classList.add('fade-in');
+
+      switch (pageId) {
+        case 'dashboard': renderDashboard(content); break;
+        case 'employees': renderEmployees(content); break;
+        case 'employee-profile': renderEmployeeProfile(content); break;
+        case 'attendance': renderAttendance(content); break;
+        case 'recruitment': renderRecruitment(content); break;
+        case 'assessments': renderAssessments(content); break;
+        case 'competency-map': renderCompetencyMapping(content); break;
+        case 'talent-map': renderTalentMapping(content); break;
+        case 'problem-solver': renderProblemSolver(content); break;
+        case 'workforce-roadmap': renderWorkforceRoadmap(content); break;
+        case 'development': renderDevelopmentPlans(content); break;
+        case 'ld-planner': renderLDPlanner(content); break;
+        case 'reports': renderReports(content); break;
+        case 'settings': renderSettings(content); break;
+        default: renderDashboard(content);
+      }
+
+      // Automatically style the main page headline block with the rich maroon editorial banner
+      const firstBlock = content.firstElementChild;
+      if (firstBlock && firstBlock.querySelector('h2')) {
+        firstBlock.classList.add('page-hero-header');
+      }
+
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* -------------------------------------------------------------------
+     * KPI Card Helper & Executive Dashboard
+     * ------------------------------------------------------------------- */
+    function kpiCard(title, value, subtitle, icon, valueColor = 'text-charcoal') {
+      return `
+        <div class="card-noona p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-taupe">${escapeHtml(title)}</span>
+            <span class="w-8 h-8 rounded-lg bg-ivory border border-beige flex items-center justify-center text-maroon shrink-0">
+              <i data-lucide="${icon}" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p class="font-slab text-2xl sm:text-3xl font-bold ${valueColor}">${escapeHtml(String(value))}</p>
+          <p class="text-[11px] text-taupe mt-1">${escapeHtml(subtitle)}</p>
+        </div>
+      `;
+    }
+
+    function renderDashboard(el) {
+      const kpi = computeKPIs();
+      const activeEmps = state.employees.filter(e => e.status === 'Active');
+
+      // Calculate team averages vs targets for the 8 overview competencies
+      const overviewLabels = [
+        'Customer Service',
+        'Product Knowledge',
+        'Technical Skills',
+        'Communication',
+        'Teamwork',
+        'Discipline',
+        'Adaptability',
+        'Initiative'
+      ];
+      const targetScores = [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.5];
+
+      const avgForKey = (key) => {
+        const vals = activeEmps.map(e => e.scores && e.scores[key]).filter(v => typeof v === 'number' && !isNaN(v));
+        return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0;
+      };
+      const avgForRole = () => {
+        const vals = [];
+        activeEmps.forEach(e => {
+          if (e.roleScores) {
+            Object.values(e.roleScores).forEach(v => { if (typeof v === 'number' && !isNaN(v)) vals.push(v); });
+          }
+        });
+        return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0;
+      };
+
+      const actualScores = [
+        avgForKey('customer_orientation'),
+        avgForRole(),
+        avgForRole(),
+        avgForKey('communication'),
+        avgForKey('teamwork'),
+        avgForKey('discipline'),
+        avgForKey('adaptability'),
+        avgForKey('initiative')
+      ];
+
+      // Talent distribution counts
+      const distCounts = {
+        strong: 0,
+        ready: 0,
+        consistent: 0,
+        support: 0,
+        unassessed: 0
+      };
+      activeEmps.forEach(e => {
+        const box = getTalentBox(e);
+        if (box.key === 'none') distCounts.unassessed++;
+        else if (box.label === 'Future Leaders' || box.label === 'High Performers') distCounts.strong++;
+        else if (box.label === 'Emerging Talent' || box.label === 'Untapped Potential') distCounts.ready++;
+        else if (box.label === 'Core Contributors' || box.label === 'Consistent Contributors' || box.label === 'Reliable Specialists') distCounts.consistent++;
+        else distCounts.support++;
+      });
+
+      // Priority competency gaps
+      const gapSummary = state.competencies.map(c => {
+        const vals = activeEmps.map(e => e.scores && e.scores[c.id]).filter(v => typeof v === 'number' && !isNaN(v));
+        const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : c.target;
+        const gap = Math.max(0, Number((c.target - avg).toFixed(2)));
+        const affected = activeEmps.filter(e => typeof e.scores?.[c.id] === 'number' && c.target - e.scores[c.id] > 0).length;
+        return { name: c.name, avg: Number(avg.toFixed(2)), target: c.target, gap, affected };
+      }).sort((a, b) => b.gap - a.gap);
+
+      // Development plans breakdown
+      const completedPlans = state.developmentPlans.filter(p => p.status === 'Completed').length;
+      const inProgressPlans = state.developmentPlans.filter(p => p.status === 'In Progress').length;
+      const plannedPlans = state.developmentPlans.filter(p => p.status === 'Planned').length;
+      const overduePlans = state.developmentPlans.filter(p => p.status === 'Overdue').length;
+      const totalPlans = Math.max(1, state.developmentPlans.length);
+
+      el.innerHTML = `
+        <!-- Header -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.2em] text-beige/90 font-semibold">People Overview</span>
+            <h2 class="font-display text-3xl font-semibold mt-1">${getGreeting()}, Noona Team.</h2>
+            <p class="text-sm mt-1">Here's how your people are performing, growing, and developing.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <span class="px-3 py-2 rounded-xl bg-ivory/15 border border-ivory/25 text-xs text-ivory">
+              Period: <strong>${escapeHtml(state.assessmentPeriod)}</strong>
+            </span>
+            <button onclick="navigate('reports')" class="px-4 py-2 rounded-xl bg-ivory text-maroon-deep hover:bg-beige text-xs font-semibold transition">
+              View Reports
+            </button>
+            <button onclick="assessState.step = 1; navigate('assessments');" class="px-4 py-2 rounded-xl bg-maroon-deep border border-ivory/30 text-white hover:bg-white hover:text-maroon-deep text-xs font-semibold transition">
+              New Assessment
+            </button>
+          </div>
+        </div>
+
+        <!-- Section A: Six KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+          ${kpiCard('Total Employees', kpi.total, 'Active team members', 'users')}
+          ${kpiCard('Avg Competency', kpi.avgScore.toFixed(2), 'Overall team capability', 'award', 'text-maroon')}
+          ${kpiCard('High-Potential', kpi.highPot, 'Strong growth potential', 'sparkles', 'text-sage-dark')}
+          ${kpiCard('Competency Gaps', kpi.gapsCount, 'Skills requiring improvement', 'alert-triangle', 'text-maroon')}
+          ${kpiCard('Completion', `${kpi.completionPct}%`, 'Completed assessments', 'check-circle-2', 'text-sage-dark')}
+          ${kpiCard('Active Plans', kpi.activePlans, 'Initiatives in progress', 'trending-up')}
+        </div>
+
+        <!-- Section B & C: Team Competency Overview + Talent Distribution -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+          <div class="lg:col-span-7 card-noona p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display text-xl font-semibold text-charcoal">Team Competency Overview</h3>
+                <p class="text-xs text-taupe">Actual average scores (maroon) compared with target indicators (beige).</p>
+              </div>
+              <button onclick="navigate('competency-map')" class="text-xs font-semibold text-maroon hover:underline whitespace-nowrap">Explore Competency Mapping &rarr;</button>
+            </div>
+            <div class="h-72 relative"><canvas id="chart-team-comp"></canvas></div>
+          </div>
+
+          <div class="lg:col-span-5 card-noona p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display text-xl font-semibold text-charcoal">Talent Distribution</h3>
+                  <p class="text-xs text-taupe">Performance &amp; potential breakdown.</p>
+                </div>
+                <button onclick="navigate('talent-map')" class="text-xs font-semibold text-maroon hover:underline whitespace-nowrap">View Talent Mapping &rarr;</button>
+              </div>
+              <div class="h-52 relative"><canvas id="chart-talent-donut"></canvas></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4 text-[11px]">
+              <div class="px-2.5 py-1.5 rounded-lg bg-sage-light/70 text-sage-dark flex justify-between"><span>Strong Perf &amp; Pot</span><strong>${distCounts.strong}</strong></div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-ivory border border-beige text-charcoal flex justify-between"><span>Ready for Dev</span><strong>${distCounts.ready}</strong></div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-beige/50 text-charcoal flex justify-between"><span>Consistent</span><strong>${distCounts.consistent}</strong></div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-maroon-light/60 text-maroon flex justify-between"><span>Support / Pending</span><strong>${distCounts.support + distCounts.unassessed}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D & E: Priority Competency Gaps + Development Progress -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+          <div class="lg:col-span-7 card-noona p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display text-xl font-semibold text-charcoal">Priority Development Areas</h3>
+                <p class="text-xs text-taupe">Competencies with the largest gap against target standards.</p>
+              </div>
+              <button onclick="navigate('competency-map')" class="text-xs font-semibold text-maroon hover:underline whitespace-nowrap">Review Skill Gaps &rarr;</button>
+            </div>
+            <div class="space-y-3">
+              ${gapSummary.slice(0, 5).map(g => `
+                <div class="p-3 rounded-xl bg-ivory border border-beige/70">
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-charcoal">${escapeHtml(g.name)}</span>
+                    <span class="text-taupe">Avg <strong class="text-charcoal">${g.avg.toFixed(1)}</strong> / Target ${g.target} &bull; <span class="text-maroon font-semibold">Gap ${g.gap.toFixed(1)}</span> (${g.affected} staff)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-beige overflow-hidden">
+                    <div class="h-full rounded-full bg-maroon" style="width:${Math.min(100, (g.gap / 2.5) * 100)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 card-noona p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display text-xl font-semibold text-charcoal">Employee Development Progress</h3>
+                  <p class="text-xs text-taupe">Status of active learning &amp; coaching plans.</p>
+                </div>
+                <button onclick="navigate('development')" class="text-xs font-semibold text-maroon hover:underline whitespace-nowrap">View Plans &rarr;</button>
+              </div>
+              <div class="space-y-4">
+                ${progressBarRow('Completed Plans', completedPlans, totalPlans, 'bg-sage-dark')}
+                ${progressBarRow('In Progress', inProgressPlans, totalPlans, 'bg-maroon')}
+                ${progressBarRow('Planned Initiatives', plannedPlans, totalPlans, 'bg-maroon-soft')}
+                ${progressBarRow('Overdue Activities', overduePlans, totalPlans, 'bg-red-700')}
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-beige flex items-center justify-between text-xs">
+              <span class="text-taupe">Need a structured workshop calendar?</span>
+              <button onclick="navigate('ld-planner')" class="font-semibold text-maroon hover:underline">Open L&amp;D Planner &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section F & G: Actionable HR Insights + Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 card-noona p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display text-xl font-semibold text-charcoal">Insights for Your Team</h3>
+                <p class="text-xs text-taupe">Data-driven recommendations derived from current assessments.</p>
+              </div>
+              <button onclick="navigate('problem-solver')" class="text-xs font-semibold text-maroon hover:underline whitespace-nowrap">Explore HR Solutions &rarr;</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${insightCard('High Priority', 'Strengthen Customer Service Skills', 'Front-of-house service scores show gaps during weekend rush hours.', 'Run short role-play coaching and mentor pairing.')}
+              ${insightCard('Opportunity', 'Recognize Emerging Talent', 'High-potential team members are ready for stretch responsibilities.', 'Assign shift prep briefings and tasting leadership.')}
+              ${insightCard('Planned', 'Cross-Training Opportunities', 'Kitchen and bar coverage can be made more resilient.', 'Schedule cross-station shadowing in Q1 2027.')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 card-noona p-5 sm:p-6">
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-4">Recent Activity</h3>
+            <div class="space-y-3">
+              ${state.activities.slice(0, 5).map(a => `
+                <div class="p-3 rounded-xl bg-ivory border border-beige/70 text-xs">
+                  <p class="font-medium text-charcoal leading-snug">${escapeHtml(a.text)}</p>
+                  <p class="text-[10px] text-taupe mt-1">${escapeHtml(a.user)} &bull; ${escapeHtml(a.time)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render Team Competency Bar Chart
+      const compCtx = document.getElementById('chart-team-comp');
+      if (compCtx) {
+        chartInstances.teamComp = new Chart(compCtx, {
+          type: 'bar',
+          data: {
+            labels: overviewLabels,
+            datasets: [
+              { label: 'Actual Score', data: actualScores, backgroundColor: '#702632', borderRadius: 6 },
+              { label: 'Target', data: targetScores, backgroundColor: '#E8DCCB', borderRadius: 6 }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { min: 0, max: 5, grid: { color: '#F2ECE3' } }, y: { grid: { display: false } } },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      // Render Talent Donut Chart
+      const donutCtx = document.getElementById('chart-talent-donut');
+      if (donutCtx) {
+        chartInstances.talentDonut = new Chart(donutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Strong Perf & Pot', 'Ready for Dev', 'Consistent', 'Support / Pending'],
+            datasets: [{
+              data: [distCounts.strong, distCounts.ready, distCounts.consistent, distCounts.support + distCounts.unassessed],
+              backgroundColor: ['#5C6F52', '#702632', '#E8DCCB', '#B76E79'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+          }
+        });
+      }
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE: ATTENDANCE & DISCIPLINE (Rekap Absen)
+     * ------------------------------------------------------------------- */
+    function renderAttendance(el) {
+      const sampleAtt = [
+        { name: 'Raka Pratama', role: 'Store Supervisor', present: 22, late: 0, leave: 0, absent: 0 },
+        { name: 'Salsa Wijaya', role: 'Barista', present: 21, late: 1, leave: 0, absent: 0 },
+        { name: 'Dimas Saputra', role: 'Barista', present: 20, late: 2, leave: 0, absent: 0 },
+        { name: 'Alya Putri', role: 'Cashier', present: 22, late: 0, leave: 0, absent: 0 },
+        { name: 'Bima Nugroho', role: 'Kitchen Crew', present: 20, late: 1, leave: 1, absent: 0 },
+        { name: 'Nadia Larasati', role: 'Service Crew', present: 12, late: 1, leave: 0, absent: 1 },
+        { name: 'Fajar Ramadhan', role: 'Kitchen Crew', present: 21, late: 0, leave: 1, absent: 0 },
+        { name: 'Tiara Kusuma', role: 'Operational Support', present: 11, late: 0, leave: 0, absent: 0 }
+      ];
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Attendance &amp; Discipline</h2>
+            <p class="text-sm text-taupe mt-1">Monthly attendance recap directly linked to the <em>Discipline &amp; Responsibility</em> competency.</p>
+          </div>
+          <button onclick="showToast('Attendance log synced with Q4 2026 recap.', 'success')" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Record Daily Check-in
+          </button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          ${kpiCard('Avg Attendance', '95.4%', 'December 2026', 'calendar-check', 'text-sage-dark')}
+          ${kpiCard('On-Time Rate', '92.1%', 'Within 10 min grace', 'clock', 'text-maroon')}
+          ${kpiCard('Late Arrivals', '5', 'Across all shifts', 'alert-circle', 'text-maroon-soft')}
+          ${kpiCard('Absences / Leave', '3', 'Excused & unexcused', 'calendar-x', 'text-taupe')}
+        </div>
+        <div class="card-noona overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-ivory border-b border-beige text-[10px] uppercase text-taupe">
+                <tr>
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Position</th>
+                  <th class="px-4 py-3 text-center">Present</th>
+                  <th class="px-4 py-3 text-center">Late</th>
+                  <th class="px-4 py-3 text-center">Leave</th>
+                  <th class="px-4 py-3 text-center">Absent</th>
+                  <th class="px-4 py-3 text-right">Punctuality</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-beige/60">
+                ${sampleAtt.map(a => {
+                  const total = a.present + a.late + a.absent;
+                  const pct = total ? Math.round(((a.present - a.late) / total) * 100) : 100;
+                  return `
+                    <tr class="hover:bg-ivory/60">
+                      <td class="px-4 py-3 font-semibold text-charcoal">${escapeHtml(a.name)}</td>
+                      <td class="px-4 py-3 text-taupe">${escapeHtml(a.role)}</td>
+                      <td class="px-4 py-3 text-center font-slab text-sage-dark font-semibold">${a.present}</td>
+                      <td class="px-4 py-3 text-center font-slab ${a.late > 1 ? 'text-maroon font-bold' : 'text-taupe'}">${a.late}</td>
+                      <td class="px-4 py-3 text-center font-slab text-taupe">${a.leave}</td>
+                      <td class="px-4 py-3 text-center font-slab ${a.absent > 0 ? 'text-red-700 font-bold' : 'text-taupe'}">${a.absent}</td>
+                      <td class="px-4 py-3 text-right">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${pct >= 90 ? 'bg-sage-light text-sage-dark' : 'bg-amber-50 text-amber-800'}">${pct}%</span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE: RECRUITMENT KIT
+     * ------------------------------------------------------------------- */
+    function renderRecruitment(el) {
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Recruitment Kit</h2>
+            <p class="text-sm text-taupe mt-1">Standardized hiring guides, interview scorecards, and onboarding checklists for Noona.</p>
+          </div>
+          <button onclick="showToast('New hiring role template created.', 'success')" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold">+ New Hiring Kit</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          ${[
+            { title: 'Barista Hiring Kit', status: 'Active Opening', reqs: ['Espresso & milk steaming basics', 'Warm guest hospitality', 'Cleanliness & shift agility'] },
+            { title: 'Service Crew Scorecard', status: 'Standby Template', reqs: ['Order accuracy under pressure', 'Friendly communication', 'Teamwork & table turnover'] },
+            { title: 'Kitchen Crew Checklist', status: 'Standby Template', reqs: ['Food safety & hygiene SOP', 'Recipe & plating consistency', 'Station organization'] }
+          ].map(k => `
+            <div class="card-noona p-6 flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold mb-3 ${k.status === 'Active Opening' ? 'bg-sage-light text-sage-dark' : 'bg-beige/60 text-charcoal'}">${k.status}</span>
+                <h3 class="font-display text-xl font-semibold text-charcoal mb-3">${k.title}</h3>
+                <ul class="space-y-2 text-xs text-taupe mb-5">
+                  ${k.reqs.map(r => `<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-maroon shrink-0 mt-0.5"></i><span>${r}</span></li>`).join('')}
+                </ul>
+              </div>
+              <button onclick="showToast('Interview scorecard opened for ${k.title}.', 'info')" class="w-full py-2 rounded-xl border border-maroon text-maroon text-xs font-semibold hover:bg-maroon-light/40">Open Scorecard</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE: L&D PLANNER (Learning & Development Planner)
+     * ------------------------------------------------------------------- */
+    function renderLDPlanner(el) {
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">L&amp;D Planner</h2>
+            <p class="text-sm text-taupe mt-1">Plan upcoming café workshops, coaching calendars, and skill-building sessions.</p>
+          </div>
+          <button onclick="showToast('Training session added to Q1 2027 calendar.', 'success')" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold">+ Schedule Session</button>
+        </div>
+        <div class="card-noona overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-ivory border-b border-beige text-[10px] uppercase text-taupe">
+                <tr>
+                  <th class="px-4 py-3">Session Title</th>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3">Target Group</th>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Trainer</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-beige/60">
+                <tr><td class="px-4 py-3 font-semibold text-charcoal">Weekend Hospitality Role-Play</td><td class="px-4 py-3 text-taupe">Service Excellence</td><td class="px-4 py-3 text-taupe">Service &amp; Cashier</td><td class="px-4 py-3 text-taupe">Jan 10, 2027</td><td class="px-4 py-3 text-taupe">Raka Pratama</td><td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark text-[10px] font-semibold">Scheduled</span></td></tr>
+                <tr><td class="px-4 py-3 font-semibold text-charcoal">Espresso Calibration Drill</td><td class="px-4 py-3 text-taupe">Technical Skill</td><td class="px-4 py-3 text-taupe">Barista Team</td><td class="px-4 py-3 text-taupe">Jan 18, 2027</td><td class="px-4 py-3 text-taupe">Salsa Wijaya</td><td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-semibold">Draft</span></td></tr>
+                <tr><td class="px-4 py-3 font-semibold text-charcoal">Small-Team Coaching Basics</td><td class="px-4 py-3 text-taupe">Leadership</td><td class="px-4 py-3 text-taupe">Supervisor</td><td class="px-4 py-3 text-taupe">Feb 04, 2027</td><td class="px-4 py-3 text-taupe">Nina Kusuma</td><td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-beige/60 text-charcoal text-[10px] font-semibold">Planned</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE: WORKFORCE & ROADMAP
+     * ------------------------------------------------------------------- */
+    function renderWorkforceRoadmap(el) {
+      el.innerHTML = `
+        <div class="mb-6">
+          <h2 class="font-display text-3xl font-semibold text-charcoal">Workforce &amp; Roadmap</h2>
+          <p class="text-sm text-taupe mt-1">Plan team capacity, succession readiness, and strategic HR milestones for 2027.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="card-noona p-6">
+            <span class="text-[10px] uppercase tracking-widest text-maroon font-semibold">Q1 2027</span>
+            <h3 class="font-display text-xl font-semibold text-charcoal mt-1 mb-3">Stabilize &amp; Standardize</h3>
+            <ul class="space-y-2 text-xs text-taupe">
+              <li>&bull; Complete onboarding assessment for Tiara Kusuma.</li>
+              <li>&bull; Close service &amp; product knowledge gaps (IDP cycle).</li>
+              <li>&bull; Link monthly attendance recap to Q1 reviews.</li>
+            </ul>
+          </div>
+          <div class="card-noona p-6">
+            <span class="text-[10px] uppercase tracking-widest text-maroon font-semibold">Q2 2027</span>
+            <h3 class="font-display text-xl font-semibold text-charcoal mt-1 mb-3">Cross-Training &amp; Depth</h3>
+            <ul class="space-y-2 text-xs text-taupe">
+              <li>&bull; Cross-train 1 Kitchen Crew into shift-prep lead.</li>
+              <li>&bull; Launch junior barista mentorship pairing.</li>
+              <li>&bull; Review weekend staffing capacity.</li>
+            </ul>
+          </div>
+          <div class="card-noona p-6">
+            <span class="text-[10px] uppercase tracking-widest text-sage-dark font-semibold">Q3–Q4 2027</span>
+            <h3 class="font-display text-xl font-semibold text-charcoal mt-1 mb-3">Growth &amp; Succession</h3>
+            <ul class="space-y-2 text-xs text-taupe">
+              <li>&bull; Evaluate readiness of Future Leaders for senior roles.</li>
+              <li>&bull; Update café competency standards for potential expansion.</li>
+              <li>&bull; Annual HR Executive Summary &amp; hiring forecast.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function progressBarRow(label, count, total, color) {
+      const pct = Math.round((count / total) * 100);
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-charcoal">${label}</span>
+            <span class="text-taupe"><strong class="text-charcoal">${count}</strong> (${pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-ivory border border-beige/60 overflow-hidden">
+            <div class="h-full rounded-full ${color}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function insightCard(priority, title, dataText, actionText) {
+      const badge = priority === 'High Priority' ? 'bg-maroon-light text-maroon' : priority === 'Opportunity' ? 'bg-sage-light text-sage-dark' : 'bg-beige/60 text-charcoal';
+      return `
+        <div class="p-4 rounded-xl bg-ivory border border-beige/80 flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-semibold px-2.5 py-0.5 rounded-full mb-2.5 ${badge}">${priority}</span>
+            <h4 class="font-semibold text-sm text-charcoal mb-1.5">${title}</h4>
+            <p class="text-[11px] text-taupe leading-relaxed mb-2">${dataText}</p>
+          </div>
+          <p class="text-[11px] text-charcoal pt-2 border-t border-beige/60"><strong>Action:</strong> ${actionText}</p>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 2: EMPLOYEE DIRECTORY
+     * ------------------------------------------------------------------- */
+    let empFilters = { search: '', position: 'All', status: 'All', assessment: 'All' };
+
+    function renderEmployees(el) {
+      const filtered = state.employees.filter(e => {
+        const s = empFilters.search.toLowerCase();
+        const matchS = !s || e.name.toLowerCase().includes(s) || e.id.toLowerCase().includes(s) || e.position.toLowerCase().includes(s);
+        const matchP = empFilters.position === 'All' || e.position === empFilters.position;
+        const matchSt = empFilters.status === 'All' || e.status === empFilters.status;
+        const matchA = empFilters.assessment === 'All' || e.assessmentStatus === empFilters.assessment;
+        return matchS && matchP && matchSt && matchA;
+      });
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Employee Directory</h2>
+            <p class="text-sm text-taupe mt-1">Get to know the people who make Noona possible.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportEmployeesCSV()" class="px-4 py-2 rounded-xl border border-maroon text-maroon bg-white hover:bg-maroon-light/40 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Employee List
+            </button>
+            <button onclick="openEmployeeFormModal()" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Add Employee
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card-noona p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="text" placeholder="Search name, ID, role..." value="${escapeHtml(empFilters.search)}" oninput="empFilters.search=this.value; renderEmployees(document.getElementById('page-content'));" class="px-3.5 py-2 rounded-xl bg-ivory border border-beige text-xs focus:outline-none focus:border-maroon" />
+          <select onchange="empFilters.position=this.value; renderEmployees(document.getElementById('page-content'));" class="px-3.5 py-2 rounded-xl bg-ivory border border-beige text-xs focus:outline-none focus:border-maroon">
+            <option value="All">All Positions</option>
+            ${state.roles.map(r => `<option value="${escapeHtml(r)}" ${empFilters.position === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
+          </select>
+          <select onchange="empFilters.status=this.value; renderEmployees(document.getElementById('page-content'));" class="px-3.5 py-2 rounded-xl bg-ivory border border-beige text-xs focus:outline-none focus:border-maroon">
+            <option value="All">All Statuses</option>
+            <option value="Active" ${empFilters.status === 'Active' ? 'selected' : ''}>Active</option>
+            <option value="Archived" ${empFilters.status === 'Archived' ? 'selected' : ''}>Archived</option>
+          </select>
+          <select onchange="empFilters.assessment=this.value; renderEmployees(document.getElementById('page-content'));" class="px-3.5 py-2 rounded-xl bg-ivory border border-beige text-xs focus:outline-none focus:border-maroon">
+            <option value="All">All Assessment States</option>
+            <option value="Completed" ${empFilters.assessment === 'Completed' ? 'selected' : ''}>Completed</option>
+            <option value="Pending" ${empFilters.assessment === 'Pending' ? 'selected' : ''}>Pending</option>
+          </select>
+        </div>
+
+        <!-- Table -->
+        <div class="card-noona overflow-hidden">
+          ${filtered.length === 0 ? `
+            <div class="p-12 text-center">
+              <i data-lucide="users" class="w-10 h-10 text-beige mx-auto mb-3"></i>
+              <h3 class="font-display text-xl font-semibold text-charcoal">Build your team directory.</h3>
+              <p class="text-xs text-taupe mt-1 mb-4">Add your first employee to begin managing competencies and development.</p>
+              <button onclick="openEmployeeFormModal()" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold">Add First Employee</button>
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-ivory border-b border-beige text-taupe uppercase text-[10px] tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3">Employee</th>
+                    <th class="px-4 py-3">Position / Area</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Joining Date</th>
+                    <th class="px-4 py-3">Avg Score</th>
+                    <th class="px-4 py-3">Assessment</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-beige/60">
+                  ${filtered.map(e => {
+                    const avg = getEmployeeAvgScore(e);
+                    return `
+                      <tr class="hover:bg-ivory/60 transition">
+                        <td class="px-4 py-3">
+                          <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-maroon text-white font-semibold text-[11px] flex items-center justify-center shrink-0">${e.initials}</div>
+                            <div>
+                              <button onclick="openEmployeeProfile('${e.id}')" class="font-semibold text-charcoal hover:text-maroon text-left">${escapeHtml(e.name)}</button>
+                              <p class="text-[10px] text-taupe">${e.id}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="px-4 py-3">
+                          <p class="font-medium text-charcoal">${escapeHtml(e.position)}</p>
+                          <p class="text-[10px] text-taupe">${escapeHtml(e.area)}</p>
+                        </td>
+                        <td class="px-4 py-3">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${e.status === 'Active' ? 'bg-sage-light text-sage-dark' : 'bg-beige text-taupe'}">${e.status}</span>
+                        </td>
+                        <td class="px-4 py-3 text-taupe">${e.joinDate}</td>
+                        <td class="px-4 py-3 font-slab font-semibold text-charcoal">${avg !== null ? avg.toFixed(2) : '—'}</td>
+                        <td class="px-4 py-3">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${e.assessmentStatus === 'Completed' ? 'bg-sage-light text-sage-dark' : 'bg-amber-50 text-amber-800'}">${e.assessmentStatus}</span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                          <button onclick="openEmployeeProfile('${e.id}')" class="p-1.5 text-taupe hover:text-maroon" title="View profile"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                          <button onclick="openEmployeeFormModal('${e.id}')" class="p-1.5 text-taupe hover:text-maroon" title="Edit employee"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          <button onclick="startAssessmentFor('${e.id}')" class="p-1.5 text-taupe hover:text-maroon" title="Start assessment"><i data-lucide="clipboard-check" class="w-4 h-4"></i></button>
+                          <button onclick="archiveEmployee('${e.id}')" class="p-1.5 text-taupe hover:text-red-700" title="Archive employee"><i data-lucide="archive" class="w-4 h-4"></i></button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openEmployeeProfile(id) {
+      state.selectedEmployeeId = id;
+      navigate('employee-profile');
+    }
+
+    function openEmployeeFormModal(id = null) {
+      const emp = id ? state.employees.find(e => e.id === id) : null;
+      openModal(`
+        <div class="p-6 border-b border-beige flex items-center justify-between">
+          <h3 class="font-display text-xl font-semibold text-charcoal">${emp ? 'Edit Employee' : 'Add Employee'}</h3>
+          <button onclick="closeModal()" class="text-taupe hover:text-maroon"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveEmployeeForm(event, '${emp ? emp.id : ''}')" class="p-6 space-y-4 overflow-y-auto text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold mb-1">Full Name *</label>
+              <input id="ef-name" required value="${emp ? escapeHtml(emp.name) : ''}" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Employee ID *</label>
+              <input id="ef-id" required value="${emp ? emp.id : 'EMP-00' + (state.employees.length + 1)}" ${emp ? 'readonly' : ''} class="w-full px-3 py-2 rounded-xl border border-beige bg-ivory focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Job Position</label>
+              <select id="ef-pos" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none">
+                ${state.roles.map(r => `<option value="${escapeHtml(r)}" ${emp && emp.position === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Work Area</label>
+              <select id="ef-area" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none">
+                ${['Operations', 'Bar', 'Front of House', 'Kitchen'].map(a => `<option ${emp && emp.area === a ? 'selected' : ''}>${a}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Employment Type</label>
+              <select id="ef-type" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none">
+                <option ${emp && emp.type === 'Full-Time' ? 'selected' : ''}>Full-Time</option>
+                <option ${emp && emp.type === 'Part-Time' ? 'selected' : ''}>Part-Time</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Joining Date</label>
+              <input id="ef-date" type="date" value="${emp ? emp.joinDate : '2026-12-22'}" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Work Email (Optional)</label>
+              <input id="ef-email" type="email" value="${emp ? escapeHtml(emp.email) : ''}" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Status</label>
+              <select id="ef-status" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none">
+                <option ${emp && emp.status === 'Active' ? 'selected' : ''}>Active</option>
+                <option ${emp && emp.status === 'Archived' ? 'selected' : ''}>Archived</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Notes</label>
+            <textarea id="ef-notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-beige focus:border-maroon focus:outline-none">${emp ? escapeHtml(emp.notes) : ''}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-beige">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-beige font-medium">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-maroon text-white font-semibold hover:bg-maroon-deep">Save Employee</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEmployeeForm(e, existingId) {
+      e.preventDefault();
+      const name = document.getElementById('ef-name').value.trim();
+      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const data = {
+        id: document.getElementById('ef-id').value.trim(),
+        name,
+        initials,
+        position: document.getElementById('ef-pos').value,
+        area: document.getElementById('ef-area').value,
+        type: document.getElementById('ef-type').value,
+        joinDate: document.getElementById('ef-date').value,
+        email: document.getElementById('ef-email').value.trim(),
+        status: document.getElementById('ef-status').value,
+        notes: document.getElementById('ef-notes').value.trim()
+      };
+      if (existingId) {
+        const idx = state.employees.findIndex(x => x.id === existingId);
+        state.employees[idx] = { ...state.employees[idx], ...data };
+        addActivity(`Updated employee profile for ${name}`, 'employee');
+        showToast('Employee profile updated.', 'success');
+      } else {
+        state.employees.push({
+          ...data,
+          phone: '',
+          scores: {},
+          roleScores: {},
+          performance: null,
+          potential: null,
+          assessmentStatus: 'Pending',
+          lastAssessed: null,
+          evidence: ''
+        });
+        addActivity(`New employee ${name} added to directory`, 'employee');
+        showToast('Employee added successfully.', 'success');
+      }
+      closeModal();
+      navigate(state.currentPage);
+    }
+
+    function archiveEmployee(id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      confirmDialog({
+        title: 'Archive Employee',
+        message: `Archive ${emp.name}? Their historical data will remain safely stored.`,
+        confirmText: 'Archive',
+        destructive: true,
+        onConfirm: () => {
+          emp.status = 'Archived';
+          addActivity(`Archived employee record: ${emp.name}`, 'employee');
+          showToast(`${emp.name} has been archived.`, 'info');
+          renderEmployees(document.getElementById('page-content'));
+        }
+      });
+    }
+
+    function exportEmployeesCSV() {
+      const rows = [['ID', 'Name', 'Position', 'Area', 'Status', 'Joining Date', 'Avg Score', 'Assessment']];
+      state.employees.forEach(e => {
+        const avg = getEmployeeAvgScore(e);
+        rows.push([e.id, e.name, e.position, e.area, e.status, e.joinDate, avg ? avg.toFixed(2) : '', e.assessmentStatus]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'noona_employees.csv';
+      a.click();
+      showToast('Employee list exported to CSV.', 'success');
+    }
+
+    /* -------------------------------------------------------------------
+     * EMPLOYEE PROFILE DETAIL PAGE
+     * ------------------------------------------------------------------- */
+    function renderEmployeeProfile(el) {
+      const emp = state.employees.find(e => e.id === state.selectedEmployeeId) || state.employees[0];
+      const avg = getEmployeeAvgScore(emp);
+      const box = getTalentBox(emp);
+      const plans = state.developmentPlans.filter(p => p.employeeId === emp.id);
+
+      el.innerHTML = `
+        <button onclick="navigate('employees')" class="text-xs text-maroon hover:underline flex items-center gap-1 mb-4">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Employee Directory
+        </button>
+        <div class="card-noona p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-maroon text-ivory font-display text-2xl font-bold flex items-center justify-center shrink-0">${emp.initials}</div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="font-display text-2xl font-semibold text-charcoal">${escapeHtml(emp.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark">${emp.status}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${box.color}">${box.label}</span>
+              </div>
+              <p class="text-sm text-taupe mt-0.5">${escapeHtml(emp.position)} &bull; ${escapeHtml(emp.area)} &bull; ${emp.id}</p>
+              <p class="text-xs text-taupe mt-1">Joined ${emp.joinDate} &bull; ${escapeHtml(emp.email || 'No email listed')}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openEmployeeFormModal('${emp.id}')" class="px-4 py-2 rounded-xl border border-beige text-xs font-semibold text-charcoal hover:bg-ivory">Edit Profile</button>
+            <button onclick="startAssessmentFor('${emp.id}')" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep">Start Assessment</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 card-noona p-6">
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-4">Core Competency Profile</h3>
+            <div class="space-y-3">
+              ${state.competencies.map(c => {
+                const val = emp.scores[c.id];
+                const gap = typeof val === 'number' ? c.target - val : null;
+                return `
+                  <div class="p-3 rounded-xl bg-ivory border border-beige/70">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-semibold text-charcoal">${escapeHtml(c.name)}</span>
+                      <span class="text-taupe">Score: <strong class="text-charcoal">${val ?? '—'}</strong> / Target: ${c.target} ${gap !== null && gap > 0 ? `<span class="text-maroon font-semibold">(Gap ${gap.toFixed(1)})</span>` : gap !== null ? `<span class="text-sage-dark font-semibold">(Meets Target)</span>` : ''}</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-beige overflow-hidden">
+                      <div class="h-full rounded-full ${gap !== null && gap > 0 ? 'bg-maroon' : 'bg-sage-dark'}" style="width:${val ? (val / 5) * 100 : 0}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="card-noona p-6">
+              <h3 class="font-display text-xl font-semibold text-charcoal mb-3">Performance &amp; Potential</h3>
+              <div class="grid grid-cols-2 gap-3 text-center mb-4">
+                <div class="p-3 rounded-xl bg-ivory border border-beige">
+                  <p class="text-[10px] uppercase text-taupe">Avg Score</p>
+                  <p class="font-slab text-2xl font-bold text-charcoal">${avg ? avg.toFixed(2) : '—'}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-ivory border border-beige">
+                  <p class="text-[10px] uppercase text-taupe">Performance</p>
+                  <p class="font-slab text-2xl font-bold text-maroon">${emp.performance ?? '—'}</p>
+                </div>
+              </div>
+              <p class="text-xs text-taupe leading-relaxed"><strong class="text-charcoal">Evidence:</strong> ${escapeHtml(emp.evidence || 'No documented assessment evidence yet.')}</p>
+            </div>
+
+            <div class="card-noona p-6">
+              <h3 class="font-display text-xl font-semibold text-charcoal mb-3">Development Plans (${plans.length})</h3>
+              ${plans.length ? plans.map(p => `
+                <div class="p-3 rounded-xl bg-ivory border border-beige/70 mb-2 last:mb-0 text-xs">
+                  <p class="font-semibold text-charcoal">${escapeHtml(p.objective)}</p>
+                  <p class="text-[10px] text-taupe mt-0.5">${p.method} &bull; ${p.status} (${p.progress}%)</p>
+                </div>
+              `).join('') : `<p class="text-xs text-taupe">No active development plans for this employee.</p>`}
+              <button onclick="openDevPlanModal('${emp.id}')" class="mt-3 w-full py-2 rounded-xl border border-maroon text-maroon text-xs font-semibold hover:bg-maroon-light/40">+ Create Development Plan</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 3: COMPETENCY ASSESSMENT (5-STEP WORKFLOW)
+     * ------------------------------------------------------------------- */
+    let assessState = { step: 1, employeeId: null, core: {}, role: {}, performance: 3.5, potential: 3.5, evidence: '' };
+
+    function startAssessmentFor(empId) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      assessState = {
+        step: 2,
+        employeeId: emp.id,
+        core: { ...emp.scores },
+        role: { ...emp.roleScores },
+        performance: emp.performance || 3.5,
+        potential: emp.potential || 3.5,
+        evidence: emp.evidence || ''
+      };
+      navigate('assessments');
+    }
+
+    function renderAssessments(el) {
+      const completed = state.employees.filter(e => e.assessmentStatus === 'Completed').length;
+      const pending = state.employees.length - completed;
+      const emp = state.employees.find(e => e.id === assessState.employeeId);
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Competency Assessment</h2>
+            <p class="text-sm text-taupe mt-1">Evaluate employee capabilities using a structured, consistent framework.</p>
+          </div>
+          <div class="flex gap-2 text-xs">
+            <span class="px-3 py-2 rounded-xl bg-white border border-beige">Completed: <strong class="text-sage-dark">${completed}</strong></span>
+            <span class="px-3 py-2 rounded-xl bg-white border border-beige">Pending: <strong class="text-maroon">${pending}</strong></span>
+          </div>
+        </div>
+
+        <!-- Stepper -->
+        <div class="card-noona p-4 mb-6 overflow-x-auto">
+          <div class="flex items-center justify-between min-w-[540px] gap-2 text-xs">
+            ${['1. Select Employee', '2. Core Competencies', '3. Role-Specific', '4. Perf & Potential', '5. Review & Submit'].map((label, i) => {
+              const stepNum = i + 1;
+              const active = assessState.step === stepNum;
+              const done = assessState.step > stepNum;
+              return `
+                <button onclick="if(${stepNum === 1 || !!assessState.employeeId}) { assessState.step=${stepNum}; renderAssessments(document.getElementById('page-content')); }" class="flex-1 py-2 px-3 rounded-xl font-semibold transition ${active ? 'bg-maroon text-white' : done ? 'bg-sage-light text-sage-dark' : 'bg-ivory text-taupe'}">
+                  ${label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card-noona p-6">
+          ${assessState.step === 1 ? `
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-4">Step 1: Select Employee</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${state.employees.filter(e => e.status === 'Active').map(e => `
+                <button onclick="startAssessmentFor('${e.id}')" class="p-4 rounded-xl border border-beige hover:border-maroon hover:bg-maroon-light/20 text-left flex items-center gap-3 transition">
+                  <div class="w-10 h-10 rounded-full bg-maroon text-white text-xs font-semibold flex items-center justify-center shrink-0">${e.initials}</div>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-sm text-charcoal truncate">${escapeHtml(e.name)}</p>
+                    <p class="text-[11px] text-taupe truncate">${escapeHtml(e.position)}</p>
+                    <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full ${e.assessmentStatus === 'Completed' ? 'bg-sage-light text-sage-dark' : 'bg-amber-50 text-amber-800'}">${e.assessmentStatus}</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${assessState.step === 2 && emp ? `
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-1">Step 2: Core Competencies</h3>
+            <p class="text-xs text-taupe mb-5">Evaluating <strong>${escapeHtml(emp.name)}</strong> (${escapeHtml(emp.position)}). Scale: 1 (Beginner) to 5 (Expert).</p>
+            <div class="space-y-4">
+              ${state.competencies.map(c => `
+                <div class="p-4 rounded-xl bg-ivory border border-beige/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-sm text-charcoal">${escapeHtml(c.name)}</p>
+                    <p class="text-[11px] text-taupe">Expected Target: ${c.target}</p>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${[1, 2, 3, 4, 5].map(val => `
+                      <button onclick="assessState.core['${c.id}']=${val}; renderAssessments(document.getElementById('page-content'));" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${assessState.core[c.id] === val ? 'bg-maroon text-white border-maroon' : 'bg-white text-charcoal border-beige hover:border-maroon'}">
+                        ${val} - ${SCALE_DESCRIPTIONS[val].label}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${assessFooter()}
+          ` : ''}
+
+          ${assessState.step === 3 && emp ? `
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-1">Step 3: Role-Specific Competencies (${escapeHtml(emp.position)})</h3>
+            <p class="text-xs text-taupe mb-5">Rate observed technical skills for this café role.</p>
+            <div class="space-y-3">
+              ${(state.roleCompetencies[emp.position] || []).map(skill => `
+                <div class="p-4 rounded-xl bg-ivory border border-beige/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <p class="font-semibold text-sm text-charcoal">${escapeHtml(skill)}</p>
+                  <div class="flex gap-1.5">
+                    ${[1, 2, 3, 4, 5].map(val => `
+                      <button onclick="assessState.role['${escapeHtml(skill)}']=${val}; renderAssessments(document.getElementById('page-content'));" class="w-9 h-9 rounded-lg text-xs font-semibold border transition ${assessState.role[skill] === val ? 'bg-maroon text-white border-maroon' : 'bg-white text-charcoal border-beige hover:border-maroon'}">
+                        ${val}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${assessFooter()}
+          ` : ''}
+
+          ${assessState.step === 4 && emp ? `
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-1">Step 4: Performance &amp; Potential Assessment</h3>
+            <p class="text-xs text-taupe mb-5">Evaluate performance and growth potential separately based on observed behavior.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-5">
+              <div class="p-4 rounded-xl bg-ivory border border-beige">
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="font-semibold text-charcoal">Overall Performance Score</span>
+                  <span class="font-slab font-bold text-maroon">${Number(assessState.performance).toFixed(1)}</span>
+                </div>
+                <input type="range" min="1" max="5" step="0.1" value="${assessState.performance}" oninput="assessState.performance=parseFloat(this.value); this.previousElementSibling.lastElementChild.textContent=this.value;" class="w-full accent-maroon" />
+                <p class="text-[11px] text-taupe mt-2">Work quality, productivity, reliability, and consistency.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-ivory border border-beige">
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="font-semibold text-charcoal">Overall Potential Score</span>
+                  <span class="font-slab font-bold text-sage-dark">${Number(assessState.potential).toFixed(1)}</span>
+                </div>
+                <input type="range" min="1" max="5" step="0.1" value="${assessState.potential}" oninput="assessState.potential=parseFloat(this.value); this.previousElementSibling.lastElementChild.textContent=this.value;" class="w-full accent-sage-dark" />
+                <p class="text-[11px] text-taupe mt-2">Learning agility, adaptability, initiative, and readiness.</p>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal mb-1.5">Evidence / Observation Notes</label>
+              <textarea rows="3" oninput="assessState.evidence=this.value" placeholder="Document specific observed behaviors or achievements..." class="w-full px-3.5 py-2.5 rounded-xl border border-beige text-xs focus:outline-none focus:border-maroon">${escapeHtml(assessState.evidence)}</textarea>
+            </div>
+            ${assessFooter()}
+          ` : ''}
+
+          ${assessState.step === 5 && emp ? `
+            <h3 class="font-display text-xl font-semibold text-charcoal mb-2">Step 5: Review &amp; Submit</h3>
+            <p class="text-xs text-taupe mb-4">Confirming this assessment will automatically update the employee profile, Competency Map, Talent Map, and Dashboard KPIs.</p>
+            <div class="p-4 rounded-xl bg-ivory border border-beige text-xs space-y-2 mb-5">
+              <p><strong>Employee:</strong> ${escapeHtml(emp.name)} (${escapeHtml(emp.position)})</p>
+              <p><strong>Performance Score:</strong> ${Number(assessState.performance).toFixed(2)} &bull; <strong>Potential Score:</strong> ${Number(assessState.potential).toFixed(2)}</p>
+              <p><strong>Evidence:</strong> ${escapeHtml(assessState.evidence || 'None provided')}</p>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-4 border-t border-beige">
+              <button onclick="assessState.step--; renderAssessments(document.getElementById('page-content'));" class="px-4 py-2 rounded-xl border border-beige text-xs font-semibold">Previous</button>
+              <div class="flex gap-2">
+                <button onclick="showToast('Assessment saved as draft.', 'info');" class="px-4 py-2 rounded-xl border border-maroon text-maroon text-xs font-semibold">Save as Draft</button>
+                <button onclick="submitAssessment()" class="px-5 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold">Submit Assessment</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function assessFooter() {
+      return `
+        <div class="flex justify-between mt-6 pt-4 border-t border-beige">
+          <button onclick="assessState.step--; renderAssessments(document.getElementById('page-content'));" class="px-4 py-2 rounded-xl border border-beige text-xs font-semibold">Previous</button>
+          <button onclick="assessState.step++; renderAssessments(document.getElementById('page-content'));" class="px-5 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold">Next</button>
+        </div>
+      `;
+    }
+
+    function submitAssessment() {
+      const emp = state.employees.find(e => e.id === assessState.employeeId);
+      if (!emp) return;
+      emp.scores = { ...assessState.core };
+      emp.roleScores = { ...assessState.role };
+      emp.performance = Number(assessState.performance);
+      emp.potential = Number(assessState.potential);
+      emp.evidence = assessState.evidence;
+      emp.assessmentStatus = 'Completed';
+      emp.lastAssessed = new Date().toISOString().slice(0, 10);
+      addActivity(`Competency assessment completed for ${emp.name}`, 'assessment');
+      showToast('Assessment completed successfully. Competency & talent profile updated.', 'success');
+      assessState.step = 1;
+      navigate('competency-map');
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 4: COMPETENCY MAPPING (HEATMAP + RADAR + GAP TABLE)
+     * ------------------------------------------------------------------- */
+    let selectedRadarEmpId = 'EMP-003';
+
+    function renderCompetencyMapping(el) {
+      const activeEmps = state.employees.filter(e => e.status === 'Active');
+      const gapRows = [];
+      activeEmps.forEach(e => {
+        state.competencies.forEach(c => {
+          const val = e.scores[c.id];
+          if (typeof val === 'number') {
+            const gap = c.target - val;
+            if (gap > 0) {
+              const prio = gap >= state.settings.gapThresholds.critical ? 'Critical' : gap >= state.settings.gapThresholds.high ? 'High Priority' : 'Development';
+              gapRows.push({ emp: e, comp: c, actual: val, target: c.target, gap, prio });
+            }
+          }
+        });
+      });
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Competency Mapping</h2>
+            <p class="text-sm text-taupe mt-1">Visualize your team's capabilities and identify the gap between current skills and expected standards.</p>
+          </div>
+          <button onclick="navigate('settings')" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep">Configure Competency Standards</button>
+        </div>
+
+        <!-- Heatmap Matrix -->
+        <div class="card-noona p-5 sm:p-6 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h3 class="font-display text-xl font-semibold text-charcoal">Team Competency Matrix</h3>
+            <div class="flex flex-wrap gap-2 text-[10px] font-medium">
+              <span class="px-2 py-0.5 rounded bg-sage-light text-sage-dark border border-sage/40">Meets/Exceeds Target</span>
+              <span class="px-2 py-0.5 rounded bg-beige/70 text-charcoal">Slightly Below</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900">Moderate Gap</span>
+              <span class="px-2 py-0.5 rounded bg-maroon-light text-maroon-deep">Significant Gap</span>
+              <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-500">Not Assessed</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-beige text-taupe text-[10px] uppercase">
+                  <th class="py-2 pr-4 text-left">Employee</th>
+                  ${state.competencies.map(c => `<th class="p-2 text-center">${escapeHtml(c.name.split(' ')[0])}<br><span class="text-[9px] font-normal">Target ${c.target}</span></th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-beige/50">
+                ${activeEmps.map(e => `
+                  <tr>
+                    <td class="py-2.5 pr-4 font-semibold text-charcoal whitespace-nowrap">${escapeHtml(e.name)}<br><span class="text-[10px] font-normal text-taupe">${escapeHtml(e.position)}</span></td>
+                    ${state.competencies.map(c => {
+                      const val = e.scores[c.id];
+                      const gap = typeof val === 'number' ? c.target - val : null;
+                      let cls = 'bg-gray-100 text-gray-400';
+                      if (gap !== null) {
+                        if (gap <= 0) cls = 'bg-sage-light text-sage-dark';
+                        else if (gap < 1) cls = 'bg-beige/70 text-charcoal';
+                        else if (gap < 2) cls = 'bg-amber-100 text-amber-900';
+                        else cls = 'bg-maroon-light text-maroon-deep font-bold';
+                      }
+                      return `<td class="p-1.5 text-center"><div onclick="showToast('${escapeHtml(e.name)} — ${escapeHtml(c.name)}: Score ${val ?? 'N/A'} vs Target ${c.target}', 'info')" class="heatmap-cell cursor-pointer py-2 px-3 rounded-lg font-slab font-semibold ${cls}">${val ?? '—'}</div></td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Radar + Gap Analysis Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="card-noona p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display text-lg font-semibold text-charcoal">Individual Profile</h3>
+              <select onchange="selectedRadarEmpId=this.value; renderCompetencyMapping(document.getElementById('page-content'));" class="text-xs px-2.5 py-1.5 rounded-lg bg-ivory border border-beige">
+                ${activeEmps.map(e => `<option value="${e.id}" ${e.id === selectedRadarEmpId ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="h-64 relative"><canvas id="chart-comp-radar"></canvas></div>
+          </div>
+
+          <div class="lg:col-span-2 card-noona p-5 sm:p-6 overflow-hidden">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display text-lg font-semibold text-charcoal">Gap Analysis Table (${gapRows.length})</h3>
+              <button onclick="navigate('development')" class="text-xs font-semibold text-maroon hover:underline">Create Development Plan &rarr;</button>
+            </div>
+            <div class="overflow-x-auto max-h-64 overflow-y-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-ivory border-b border-beige text-[10px] uppercase text-taupe sticky top-0">
+                  <tr>
+                    <th class="px-3 py-2">Employee</th>
+                    <th class="px-3 py-2">Competency</th>
+                    <th class="px-3 py-2 text-center">Score / Target</th>
+                    <th class="px-3 py-2 text-center">Gap</th>
+                    <th class="px-3 py-2">Priority</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-beige/50">
+                  ${gapRows.map(r => `
+                    <tr>
+                      <td class="px-3 py-2 font-medium text-charcoal">${escapeHtml(r.emp.name)}</td>
+                      <td class="px-3 py-2 text-taupe">${escapeHtml(r.comp.name)}</td>
+                      <td class="px-3 py-2 text-center font-slab">${r.actual} / ${r.target}</td>
+                      <td class="px-3 py-2 text-center font-slab font-bold text-maroon">${r.gap.toFixed(1)}</td>
+                      <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.prio === 'Critical' || r.prio === 'High Priority' ? 'bg-maroon-light text-maroon' : 'bg-amber-50 text-amber-800'}">${r.prio}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const rEmp = state.employees.find(e => e.id === selectedRadarEmpId) || activeEmps[0];
+      chartInstances.radar = new Chart(document.getElementById('chart-comp-radar'), {
+        type: 'radar',
+        data: {
+          labels: state.competencies.map(c => c.name.split(' ')[0]),
+          datasets: [
+            { label: rEmp.name, data: state.competencies.map(c => rEmp.scores[c.id] || 0), backgroundColor: 'rgba(112,38,50,0.2)', borderColor: '#702632', borderWidth: 2 },
+            { label: 'Target', data: state.competencies.map(c => c.target), backgroundColor: 'rgba(232,220,203,0.2)', borderColor: '#857970', borderDash: [4, 4], borderWidth: 1.5 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 5, ticks: { display: false } } }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+      });
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 5: TALENT MAPPING (9-BOX MATRIX)
+     * ------------------------------------------------------------------- */
+    function renderTalentMapping(el) {
+      const boxes = [
+        { key: 'H-L', title: 'Untapped Potential', bg: 'bg-amber-50/70' },
+        { key: 'H-M', title: 'Emerging Talent', bg: 'bg-sage-light/60' },
+        { key: 'H-H', title: 'Future Leaders', bg: 'bg-sage-light' },
+        { key: 'M-L', title: 'Development Priority', bg: 'bg-amber-50/40' },
+        { key: 'M-M', title: 'Core Contributors', bg: 'bg-ivory' },
+        { key: 'M-H', title: 'High Performers', bg: 'bg-maroon-light/40' },
+        { key: 'L-L', title: 'Focused Support', bg: 'bg-maroon-light/70' },
+        { key: 'L-M', title: 'Consistent Contributors', bg: 'bg-ivory' },
+        { key: 'L-H', title: 'Reliable Specialists', bg: 'bg-beige/40' }
+      ];
+      const unclassified = state.employees.filter(e => e.status === 'Active' && getTalentBox(e).key === 'none');
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Talent Mapping</h2>
+            <p class="text-sm text-taupe mt-1">Understand employee performance and growth potential to support better development decisions.</p>
+          </div>
+          <button onclick="navigate('assessments')" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep">Update Talent Assessment</button>
+        </div>
+
+        <div class="card-noona p-5 sm:p-6 mb-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${boxes.map(b => {
+              const members = state.employees.filter(e => e.status === 'Active' && getTalentBox(e).key === b.key);
+              return `
+                <div class="p-4 rounded-xl border border-beige/90 min-h-[130px] flex flex-col justify-between ${b.bg}">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-charcoal">${b.title}</span>
+                    <span class="text-[10px] font-bold text-taupe">${members.length}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    ${members.length ? members.map(m => `
+                      <button onclick="openEmployeeProfile('${m.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-beige shadow-sm hover:border-maroon transition text-xs">
+                        <span class="w-6 h-6 rounded-full bg-maroon text-white text-[10px] font-semibold flex items-center justify-center">${m.initials}</span>
+                        <span class="font-medium text-charcoal">${escapeHtml(m.name.split(' ')[0])}</span>
+                      </button>
+                    `).join('') : `<span class="text-[11px] text-taupe italic">No employees</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex justify-between text-[11px] text-taupe mt-3 px-1">
+            <span>&larr; Low Performance</span>
+            <span class="font-semibold text-charcoal">Horizontal Axis: Performance (Vertical: Potential)</span>
+            <span>High Performance &rarr;</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="card-noona p-5">
+            <h3 class="font-display text-lg font-semibold text-charcoal mb-2">Not Yet Classified (${unclassified.length})</h3>
+            <p class="text-xs text-taupe mb-3">Employees awaiting sufficient performance and potential assessment data.</p>
+            ${unclassified.map(u => `
+              <div class="flex items-center justify-between p-3 rounded-xl bg-ivory border border-beige text-xs">
+                <span><strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.position)})</span>
+                <button onclick="startAssessmentFor('${u.id}')" class="text-maroon font-semibold hover:underline">Assess Now</button>
+              </div>
+            `).join('') || '<p class="text-xs text-taupe">All active employees are classified.</p>'}
+          </div>
+          <div class="card-noona p-5 bg-maroon-deep text-ivory border-0">
+            <h3 class="font-display text-xl font-semibold text-ivory mb-2">Talent is not static.</h3>
+            <p class="text-xs text-beige/90 leading-relaxed mb-4">Every employee has the opportunity to grow through meaningful feedback, learning, and consistent development. Use this matrix strictly as a coaching and development guide.</p>
+            <button onclick="navigate('development')" class="px-4 py-2 rounded-xl bg-ivory text-maroon-deep text-xs font-semibold hover:bg-beige transition">Create Development Plan</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 6: HR PROBLEM SOLVER
+     * ------------------------------------------------------------------- */
+    let solverChallenge = 'Inconsistent customer service';
+    const SOLVER_SOLUTIONS = {
+      'Inconsistent customer service': {
+        finding: 'Nadia Larasati scored 2/5 in Customer Orientation and Complaint Handling during Q4 2026.',
+        strategy: 'Implement short customer service coaching sessions supported by role-play and direct observation.',
+        steps: ['Establish clear service standards.', 'Conduct a 15-minute coaching session.', 'Assign an experienced barista as mentor.', 'Reassess service competency after 4 weeks.'],
+        outcome: 'More consistent service delivery and improved guest satisfaction.'
+      },
+      'Lack of technical skills': {
+        finding: 'Dimas Saputra shows a 2-point gap in Product Knowledge and Beverage Consistency.',
+        strategy: 'Pair structured tasting notes workshops with guided bar calibration shifts.',
+        steps: ['Schedule morning espresso calibration drills.', 'Complete menu recipe flashcard check.', 'Shadow senior barista during rush hours.', 'Run practical beverage consistency review.'],
+        outcome: 'Higher drink consistency and faster bar workflow.'
+      },
+      'Limited leadership readiness': {
+        finding: 'Store Supervisor relies heavily on owner support during complex operational issues.',
+        strategy: 'Introduce delegated shift retrospectives and micro-coaching workshops.',
+        steps: ['Assign weekly opening checklist ownership.', 'Review team KPIs together every Monday.', 'Enroll in boutique café leadership session.'],
+        outcome: 'Stronger supervisory confidence and smoother daily operations.'
+      }
+    };
+
+    function renderProblemSolver(el) {
+      const categories = Object.keys(SOLVER_SOLUTIONS);
+      const sol = SOLVER_SOLUTIONS[solverChallenge] || SOLVER_SOLUTIONS[categories[0]];
+
+      el.innerHTML = `
+        <div class="mb-6">
+          <h2 class="font-display text-3xl font-semibold text-charcoal">HR Problem Solver</h2>
+          <p class="text-sm text-taupe mt-1">Identify workforce challenges and discover practical, data-informed solutions for your business.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="card-noona p-5 sm:p-6">
+            <h3 class="font-display text-lg font-semibold text-charcoal mb-3">What would you like to improve?</h3>
+            <div class="space-y-2 mb-4">
+              ${categories.map(cat => `
+                <button onclick="solverChallenge='${cat}'; renderProblemSolver(document.getElementById('page-content'));" class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-medium transition ${solverChallenge === cat ? 'bg-maroon text-white border-maroon' : 'bg-ivory text-charcoal border-beige hover:border-maroon'}">
+                  ${cat}
+                </button>
+              `).join('')}
+            </div>
+            <label class="block text-[11px] font-semibold text-taupe mb-1">Optional context</label>
+            <textarea rows="2" placeholder="Describe the challenge you are experiencing..." class="w-full px-3 py-2 rounded-xl border border-beige text-xs focus:outline-none focus:border-maroon mb-3"></textarea>
+            <button onclick="showToast('Diagnostic recommendations refreshed from team data.', 'info')" class="w-full py-2.5 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep">Analyze HR Challenge</button>
+          </div>
+
+          <div class="lg:col-span-2 card-noona p-6">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-maroon-light text-maroon text-[10px] font-semibold mb-2">Rule-Based Diagnostic</span>
+            <h3 class="font-display text-2xl font-semibold text-charcoal mb-2">${solverChallenge}</h3>
+            <div class="p-4 rounded-xl bg-ivory border border-beige mb-5 text-xs">
+              <p class="font-semibold text-charcoal mb-1">Observed Assessment Finding:</p>
+              <p class="text-taupe">${sol.finding}</p>
+            </div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-maroon mb-2">Recommended Strategy</h4>
+            <p class="text-sm text-charcoal mb-4">${sol.strategy}</p>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-maroon mb-2">Action Steps</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs text-charcoal mb-5">
+              ${sol.steps.map(s => `<li>${s}</li>`).join('')}
+            </ol>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-beige">
+              <p class="text-xs text-taupe"><strong class="text-charcoal">Expected Outcome:</strong> ${sol.outcome}</p>
+              <button onclick="openDevPlanModal()" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep whitespace-nowrap">Convert to Development Plan</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 7: DEVELOPMENT PLAN (IDP)
+     * ------------------------------------------------------------------- */
+    function renderDevelopmentPlans(el) {
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Development Plan</h2>
+            <p class="text-sm text-taupe mt-1">Turn competency insights into meaningful employee growth.</p>
+          </div>
+          <button onclick="openDevPlanModal()" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-deep text-white text-xs font-semibold">+ Create Development Plan</button>
+        </div>
+
+        <div class="card-noona overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-ivory border-b border-beige text-[10px] uppercase text-taupe">
+                <tr>
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Objective &amp; Focus</th>
+                  <th class="px-4 py-3">Method</th>
+                  <th class="px-4 py-3">Timeline</th>
+                  <th class="px-4 py-3">Progress</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-beige/60">
+                ${state.developmentPlans.map(p => {
+                  const emp = state.employees.find(e => e.id === p.employeeId);
+                  const badge = p.status === 'Completed' ? 'bg-sage-light text-sage-dark' : p.status === 'Overdue' ? 'bg-maroon-light text-maroon' : p.status === 'In Progress' ? 'bg-amber-50 text-amber-800' : 'bg-beige/60 text-charcoal';
+                  return `
+                    <tr>
+                      <td class="px-4 py-3 font-semibold text-charcoal whitespace-nowrap">${emp ? escapeHtml(emp.name) : p.employeeId}</td>
+                      <td class="px-4 py-3"><p class="font-medium text-charcoal">${escapeHtml(p.objective)}</p><p class="text-[10px] text-taupe">${escapeHtml(p.competency)}</p></td>
+                      <td class="px-4 py-3 text-taupe">${escapeHtml(p.method)}</td>
+                      <td class="px-4 py-3 text-taupe whitespace-nowrap">${p.startDate} &rarr; ${p.targetDate}</td>
+                      <td class="px-4 py-3 w-36">
+                        <div class="flex items-center gap-2">
+                          <div class="flex-1 h-2 rounded-full bg-beige overflow-hidden">
+                            <div class="h-full ${p.status === 'Completed' ? 'bg-sage-dark' : 'bg-maroon'}" style="width:${p.progress}%"></div>
+                          </div>
+                          <span class="font-slab text-[11px]">${p.progress}%</span>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${badge}">${p.status}</span></td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button onclick="bumpPlanProgress('${p.id}')" class="px-2.5 py-1 rounded-lg border border-beige hover:border-maroon text-[11px] font-medium">+25%</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function bumpPlanProgress(id) {
+      const p = state.developmentPlans.find(x => x.id === id);
+      if (!p) return;
+      p.progress = Math.min(100, p.progress + 25);
+      p.status = p.progress === 100 ? 'Completed' : 'In Progress';
+      showToast(`Updated "${p.objective}" to ${p.progress}%.`, 'success');
+      renderDevelopmentPlans(document.getElementById('page-content'));
+    }
+
+    function openDevPlanModal(empId = '') {
+      openModal(`
+        <div class="p-6 border-b border-beige flex items-center justify-between">
+          <h3 class="font-display text-xl font-semibold text-charcoal">Create Development Plan</h3>
+          <button onclick="closeModal()" class="text-taupe hover:text-maroon"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveDevPlan(event)" class="p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold mb-1">Employee</label>
+              <select id="dp-emp" class="w-full px-3 py-2 rounded-xl border border-beige">
+                ${state.employees.filter(e => e.status === 'Active').map(e => `<option value="${e.id}" ${e.id === empId ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Competency Focus</label>
+              <select id="dp-comp" class="w-full px-3 py-2 rounded-xl border border-beige">
+                ${state.competencies.map(c => `<option>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Development Objective *</label>
+            <input id="dp-obj" required placeholder="e.g., Improve espresso consistency during peak hours" class="w-full px-3 py-2 rounded-xl border border-beige" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold mb-1">Learning Method</label>
+              <select id="dp-method" class="w-full px-3 py-2 rounded-xl border border-beige">
+                ${['On-the-job training', 'Coaching', 'Mentoring', 'Job rotation', 'Cross-training', 'Practical workshops', 'SOP training', 'Customer service simulations'].map(m => `<option>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Target Completion Date</label>
+              <input id="dp-date" type="date" value="2027-01-31" class="w-full px-3 py-2 rounded-xl border border-beige" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-beige">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-beige">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-maroon text-white font-semibold hover:bg-maroon-deep">Save Development Plan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveDevPlan(e) {
+      e.preventDefault();
+      state.developmentPlans.unshift({
+        id: 'DEV-' + Math.floor(200 + Math.random() * 800),
+        employeeId: document.getElementById('dp-emp').value,
+        competency: document.getElementById('dp-comp').value,
+        objective: document.getElementById('dp-obj').value.trim(),
+        method: document.getElementById('dp-method').value,
+        startDate: new Date().toISOString().slice(0, 10),
+        targetDate: document.getElementById('dp-date').value,
+        responsible: state.currentUser ? state.currentUser.name : 'Owner',
+        progress: 0,
+        status: 'Planned',
+        notes: ''
+      });
+      closeModal();
+      showToast('Development plan created successfully.', 'success');
+      navigate('development');
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 8: REPORTS & ANALYTICS
+     * ------------------------------------------------------------------- */
+    function renderReports(el) {
+      const kpi = computeKPIs();
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-semibold text-charcoal">Reports &amp; Analytics</h2>
+            <p class="text-sm text-taupe mt-1">Turn employee information into clear, meaningful, and actionable HR insights.</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button onclick="exportEmployeesCSV()" class="px-4 py-2 rounded-xl border border-maroon text-maroon bg-white text-xs font-semibold">Export CSV</button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-maroon text-white text-xs font-semibold hover:bg-maroon-deep">Print / PDF Report</button>
+          </div>
+        </div>
+
+        <div class="card-noona p-6 mb-6">
+          <div class="flex items-center justify-between border-b border-beige pb-4 mb-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-maroon font-semibold">Executive HR Summary</p>
+              <h3 class="font-display text-2xl font-semibold text-charcoal">Noona by Nina's Kitchen — ${escapeHtml(state.assessmentPeriod)}</h3>
+            </div>
+            <span class="text-xs text-taupe">Generated: ${new Date().toLocaleDateString()}</span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 text-center">
+            <div class="p-4 rounded-xl bg-ivory border border-beige"><p class="text-[11px] text-taupe">Active Team</p><p class="font-slab text-2xl font-bold">${kpi.total}</p></div>
+            <div class="p-4 rounded-xl bg-ivory border border-beige"><p class="text-[11px] text-taupe">Avg Competency</p><p class="font-slab text-2xl font-bold text-maroon">${kpi.avgScore.toFixed(2)}</p></div>
+            <div class="p-4 rounded-xl bg-ivory border border-beige"><p class="text-[11px] text-taupe">Completion</p><p class="font-slab text-2xl font-bold text-sage-dark">${kpi.completionPct}%</p></div>
+            <div class="p-4 rounded-xl bg-ivory border border-beige"><p class="text-[11px] text-taupe">Open Gaps</p><p class="font-slab text-2xl font-bold">${kpi.gapsCount}</p></div>
+          </div>
+          <p class="text-xs text-taupe leading-relaxed">
+            <strong class="text-charcoal">Key Findings:</strong> Overall team capability stands at <strong>${kpi.avgScore.toFixed(2)} / 5.0</strong> with ${kpi.highPot} employees demonstrating strong performance or high growth potential. Primary focus for next quarter should remain on structured Customer Service simulations and completing onboarding assessments for newly joined staff.
+          </p>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------
+     * PAGE 9: SETTINGS
+     * ------------------------------------------------------------------- */
+    let activeSettingsTab = 'business';
+
+    function renderSettings(el) {
+      el.innerHTML = `
+        <div class="mb-6">
+          <h2 class="font-display text-3xl font-semibold text-charcoal">Settings</h2>
+          <p class="text-sm text-taupe mt-1">Customize Noona People to match your business and workforce needs.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${[['business', 'Business Profile'], ['roles', 'Job Roles'], ['thresholds', 'Talent & Gap Thresholds']].map(([id, label]) => `
+            <button onclick="activeSettingsTab='${id}'; renderSettings(document.getElementById('page-content'));" class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${activeSettingsTab === id ? 'bg-maroon text-white border-maroon' : 'bg-white text-charcoal border-beige hover:border-maroon'}">
+              ${label}
+            </button>
+          `).join('')}
+        </div>
+        <div class="card-noona p-6 max-w-2xl text-xs space-y-4">
+          ${activeSettingsTab === 'business' ? `
+            <div>
+              <label class="block font-semibold mb-1">Business Name</label>
+              <input id="set-name" value="${escapeHtml(state.settings.businessName)}" class="w-full px-3 py-2 rounded-xl border border-beige" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Location</label>
+              <input id="set-loc" value="${escapeHtml(state.settings.location)}" class="w-full px-3 py-2 rounded-xl border border-beige" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Assessment Period</label>
+              <input id="set-period" value="${escapeHtml(state.assessmentPeriod)}" class="w-full px-3 py-2 rounded-xl border border-beige" />
+            </div>
+            <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-maroon text-white font-semibold hover:bg-maroon-deep">Save Changes</button>
+          ` : ''}
+          ${activeSettingsTab === 'roles' ? `
+            <p class="text-taupe">Configured café job roles:</p>
+            <div class="flex flex-wrap gap-2">${state.roles.map(r => `<span class="px-3 py-1.5 rounded-lg bg-ivory border border-beige font-medium">${escapeHtml(r)}</span>`).join('')}</div>
+          ` : ''}
+          ${activeSettingsTab === 'thresholds' ? `
+            <p class="text-taupe">Talent Mapping default score ranges: Low (1.00–2.49), Moderate (2.50–3.74), High (3.75–5.00).</p>
+            <p class="text-taupe">Gap thresholds: Development (&ge;1), High Priority (&ge;2), Critical (&ge;3).</p>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function saveSettings() {
+      state.settings.businessName = document.getElementById('set-name').value.trim();
+      state.settings.location = document.getElementById('set-loc').value.trim();
+      state.assessmentPeriod = document.getElementById('set-period').value.trim();
+      document.getElementById('banner-period').textContent = state.assessmentPeriod;
+      showToast('Your settings have been updated successfully.', 'success');
+    }
+
+    /* -------------------------------------------------------------------
+     * Initialize Icons on Load
+     * ------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
